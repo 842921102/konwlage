@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.ops.mapper.KbUpgradeRecordMapper">
+    <resultMap type="com.ruoyi.kb.ops.domain.KbUpgradeRecord" id="KbUpgradeRecordResult">
+        <result property="id" column="id"/>
+        <result property="fromVersion" column="from_version"/>
+        <result property="toVersion" column="to_version"/>
+        <result property="upgradeType" column="upgrade_type"/>
+        <result property="packageName" column="package_name"/>
+        <result property="packagePath" column="package_path"/>
+        <result property="backupPath" column="backup_path"/>
+        <result property="upgradeStatus" column="upgrade_status"/>
+        <result property="failReason" column="fail_reason"/>
+        <result property="operator" column="operator"/>
+        <result property="startTime" column="start_time"/>
+        <result property="finishTime" column="finish_time"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    <sql id="selectVo">select id, from_version, to_version, upgrade_type, package_name, package_path, backup_path, upgrade_status, fail_reason, operator, start_time, finish_time, create_time from kb_upgrade_record</sql>
+    <select id="selectKbUpgradeRecordById" resultMap="KbUpgradeRecordResult"><include refid="selectVo"/> where id = #{id}</select>
+    <select id="selectKbUpgradeRecordList" resultMap="KbUpgradeRecordResult">
+        <include refid="selectVo"/>
+        <where>
+            <if test="upgradeStatus != null and upgradeStatus != ''"> and upgrade_status = #{upgradeStatus}</if>
+            <if test="upgradeType != null and upgradeType != ''"> and upgrade_type = #{upgradeType}</if>
+        </where>
+        order by id desc
+    </select>
+    <insert id="insertKbUpgradeRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_upgrade_record (from_version, to_version, upgrade_type, package_name, package_path, backup_path, upgrade_status, fail_reason, operator, start_time, finish_time, create_time)
+        values (#{fromVersion}, #{toVersion}, #{upgradeType}, #{packageName}, #{packagePath}, #{backupPath}, #{upgradeStatus}, #{failReason}, #{operator}, #{startTime}, #{finishTime}, sysdate())
+    </insert>
+    <update id="updateKbUpgradeRecord">
+        update kb_upgrade_record
+        <set>
+            <if test="fromVersion != null">from_version = #{fromVersion},</if>
+            <if test="toVersion != null">to_version = #{toVersion},</if>
+            <if test="upgradeType != null">upgrade_type = #{upgradeType},</if>
+            <if test="packageName != null">package_name = #{packageName},</if>
+            <if test="packagePath != null">package_path = #{packagePath},</if>
+            <if test="backupPath != null">backup_path = #{backupPath},</if>
+            <if test="upgradeStatus != null">upgrade_status = #{upgradeStatus},</if>
+            <if test="failReason != null">fail_reason = #{failReason},</if>
+            <if test="operator != null">operator = #{operator},</if>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="finishTime != null">finish_time = #{finishTime},</if>
+        </set>
+        where id = #{id}
+    </update>
+    <delete id="deleteKbUpgradeRecordById">delete from kb_upgrade_record where id = #{id}</delete>
+    <delete id="deleteKbUpgradeRecordByIds">
+        delete from kb_upgrade_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </delete>
+</mapper>

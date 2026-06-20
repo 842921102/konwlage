@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.space.mapper.KbSpacePermissionMapper">
+    <resultMap type="com.ruoyi.kb.space.domain.KbSpacePermission" id="KbSpacePermissionResult">
+        <result property="id" column="id"/>
+        <result property="spaceId" column="space_id"/>
+        <result property="permissionType" column="permission_type"/>
+        <result property="targetId" column="target_id"/>
+        <result property="canView" column="can_view"/>
+        <result property="canAsk" column="can_ask"/>
+        <result property="canUpload" column="can_upload"/>
+        <result property="canManage" column="can_manage"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <sql id="selectVo">select id, space_id, permission_type, target_id, can_view, can_ask, can_upload, can_manage, create_by, create_time, update_by, update_time from kb_space_permission</sql>
+    <select id="selectKbSpacePermissionById" resultMap="KbSpacePermissionResult"> <include refid="selectVo"/> where id = #{id} </select>
+    <select id="selectKbSpacePermissionList" resultMap="KbSpacePermissionResult">
+        <include refid="selectVo"/><where>
+            <if test="spaceId != null"> and space_id = #{spaceId}</if>
+            <if test="permissionType != null and permissionType != ''"> and permission_type like concat('%', #{permissionType}, '%')</if>
+            <if test="targetId != null"> and target_id = #{targetId}</if>
+            <if test="canView != null and canView != ''"> and can_view like concat('%', #{canView}, '%')</if>
+            <if test="canAsk != null and canAsk != ''"> and can_ask like concat('%', #{canAsk}, '%')</if>
+            <if test="canUpload != null and canUpload != ''"> and can_upload like concat('%', #{canUpload}, '%')</if>
+            <if test="canManage != null and canManage != ''"> and can_manage like concat('%', #{canManage}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbSpacePermission" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_space_permission (space_id, permission_type, target_id, can_view, can_ask, can_upload, can_manage, create_by, create_time) values (#{spaceId}, #{permissionType}, #{targetId}, #{canView}, #{canAsk}, #{canUpload}, #{canManage}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbSpacePermission">
+        update kb_space_permission<set>            <if test="spaceId != null">space_id = #{spaceId}, </if>
+            <if test="permissionType != null">permission_type = #{permissionType}, </if>
+            <if test="targetId != null">target_id = #{targetId}, </if>
+            <if test="canView != null">can_view = #{canView}, </if>
+            <if test="canAsk != null">can_ask = #{canAsk}, </if>
+            <if test="canUpload != null">can_upload = #{canUpload}, </if>
+            <if test="canManage != null">can_manage = #{canManage}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbSpacePermissionById">delete from kb_space_permission where id = #{id}</update>
+    <update id="deleteKbSpacePermissionByIds">delete from kb_space_permission where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

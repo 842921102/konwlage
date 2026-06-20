@@ -7,6 +7,7 @@ import './assets/styles/element-variables.scss'
 
 import '@/assets/styles/index.scss' // global css
 import '@/assets/styles/ruoyi.scss' // ruoyi css
+import '@/assets/styles/kb-theme.scss' // kb unified theme
 import App from './App'
 import store from './store'
 import router from './router'
@@ -75,9 +76,20 @@ Vue.use(Element, {
 
 Vue.config.productionTip = false
 
+function hideBootLoader() {
+  const loader = document.getElementById('kb-boot-loader')
+  if (!loader) return
+  loader.classList.add('is-hiding')
+  loader.setAttribute('aria-busy', 'false')
+  window.setTimeout(() => loader.remove(), 480)
+}
+
 new Vue({
   el: '#app',
   router,
   store,
-  render: h => h(App)
+  render: h => h(App),
+  mounted() {
+    hideBootLoader()
+  }
 })

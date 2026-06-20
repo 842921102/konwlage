@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.publish.mapper.KbPublishRecordMapper">
+    <resultMap type="com.ruoyi.kb.publish.domain.KbPublishRecord" id="KbPublishRecordResult">
+        <result property="id" column="id"/>
+        <result property="documentId" column="document_id"/>
+        <result property="spaceId" column="space_id"/>
+        <result property="publishStatus" column="publish_status"/>
+        <result property="auditUserId" column="audit_user_id"/>
+        <result property="auditComment" column="audit_comment"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <sql id="selectVo">select id, document_id, space_id, publish_status, audit_user_id, audit_comment, create_by, create_time, update_by, update_time from kb_publish_record</sql>
+    <select id="selectKbPublishRecordById" resultMap="KbPublishRecordResult"> <include refid="selectVo"/> where id = #{id} </select>
+    <select id="selectKbPublishRecordList" resultMap="KbPublishRecordResult">
+        <include refid="selectVo"/><where>
+            <if test="documentId != null"> and document_id = #{documentId}</if>
+            <if test="spaceId != null"> and space_id = #{spaceId}</if>
+            <if test="publishStatus != null and publishStatus != ''"> and publish_status like concat('%', #{publishStatus}, '%')</if>
+            <if test="auditUserId != null"> and audit_user_id = #{auditUserId}</if>
+            <if test="auditComment != null and auditComment != ''"> and audit_comment like concat('%', #{auditComment}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbPublishRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_publish_record (document_id, space_id, publish_status, audit_user_id, audit_comment, create_by, create_time) values (#{documentId}, #{spaceId}, #{publishStatus}, #{auditUserId}, #{auditComment}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbPublishRecord">
+        update kb_publish_record<set>            <if test="documentId != null">document_id = #{documentId}, </if>
+            <if test="spaceId != null">space_id = #{spaceId}, </if>
+            <if test="publishStatus != null">publish_status = #{publishStatus}, </if>
+            <if test="auditUserId != null">audit_user_id = #{auditUserId}, </if>
+            <if test="auditComment != null">audit_comment = #{auditComment}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbPublishRecordById">delete from kb_publish_record where id = #{id}</update>
+    <update id="deleteKbPublishRecordByIds">delete from kb_publish_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

@@ -1,13 +1,13 @@
 # 项目相关配置
 ruoyi:
   # 名称
-  name: RuoYi
+  name: KnowLage
   # 版本
   version: 3.9.2
   # 版权年份
   copyrightYear: 2026
   # 文件路径 示例（ Windows配置D:/ruoyi/uploadPath，Linux配置 /home/ruoyi/uploadPath）
-  profile: D:/ruoyi/uploadPath
+  profile: ./uploadPath
   # 获取ip地址开关
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
@@ -20,6 +20,12 @@ server:
   servlet:
     # 应用的访问路径
     context-path: /
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+      force-request: true
+      force-response: true
   tomcat:
     # tomcat的URI编码
     uri-encoding: UTF-8
@@ -98,8 +104,8 @@ token:
   header: Authorization
   # 令牌密钥
   secret: abcdefghijklmnopqrstuvwxyz
-  # 令牌有效期（默认30分钟）
-  expireTime: 30
+  # 令牌有效期（12小时，单位：分钟）
+  expireTime: 720
 
 # MyBatis配置
 mybatis:
@@ -145,3 +151,10 @@ xss:
   excludes: /system/notice
   # 匹配链接
   urlPatterns: /system/*,/monitor/*,/tool/*
+
+# Knowledge base social login
+kb:
+  social:
+    frontend-redirect: http://localhost:8081/login/social-callback
+    # OAuth callback base URL shown in admin config (backend receives the callback)
+    public-base-url: http://localhost:8080

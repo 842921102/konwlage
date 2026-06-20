@@ -1,12 +1,34 @@
 import defaultSettings from '@/settings'
 import { useDynamicTitle } from '@/utils/dynamicTitle'
 
+const KB_THEME_VERSION = '2'
+
 const { sideTheme, showSettings, navType, tagsView, tagsViewPersist, tagsIcon, tagsViewStyle, fixedHeader, sidebarLogo, dynamicTitle, footerVisible, footerContent } = defaultSettings
 
-const storageSetting = JSON.parse(localStorage.getItem('layout-setting')) || ''
+function loadLayoutSetting() {
+  let stored = {}
+  try {
+    stored = JSON.parse(localStorage.getItem('layout-setting')) || {}
+  } catch (e) {
+    stored = {}
+  }
+  const migrated = localStorage.getItem('kb-theme-version') !== KB_THEME_VERSION
+  if (migrated) {
+    stored = {
+      ...stored,
+      sideTheme: 'theme-light',
+      theme: '#2563EB'
+    }
+    localStorage.setItem('layout-setting', JSON.stringify(stored))
+    localStorage.setItem('kb-theme-version', KB_THEME_VERSION)
+  }
+  return stored
+}
+
+const storageSetting = loadLayoutSetting()
 const state = {
   title: '',
-  theme: storageSetting.theme || '#409EFF',
+  theme: storageSetting.theme || '#2563EB',
   sideTheme: storageSetting.sideTheme || sideTheme,
   showSettings: showSettings,
   navType: storageSetting.navType === undefined ? navType : storageSetting.navType,

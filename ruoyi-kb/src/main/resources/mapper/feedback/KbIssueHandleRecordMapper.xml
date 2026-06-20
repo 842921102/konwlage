@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.feedback.mapper.KbIssueHandleRecordMapper">
+    <resultMap type="com.ruoyi.kb.feedback.domain.KbIssueHandleRecord" id="RecordResult">
+        <result property="id" column="id"/>
+        <result property="issueId" column="issue_id"/>
+        <result property="handleType" column="handle_type"/>
+        <result property="handleContent" column="handle_content"/>
+        <result property="handlerUserId" column="handler_user_id"/>
+        <result property="handlerName" column="handler_name"/>
+        <result property="relatedDocumentId" column="related_document_id"/>
+        <result property="relatedFaqId" column="related_faq_id"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    <select id="selectById" resultMap="RecordResult">
+        select id, issue_id, handle_type, handle_content, handler_user_id, handler_name,
+               related_document_id, related_faq_id, create_time
+        from kb_issue_handle_record where id = #{id}
+    </select>
+    <select id="selectByIssueId" resultMap="RecordResult">
+        select id, issue_id, handle_type, handle_content, handler_user_id, handler_name,
+               related_document_id, related_faq_id, create_time
+        from kb_issue_handle_record where issue_id = #{issueId} order by create_time desc
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_issue_handle_record (issue_id, handle_type, handle_content, handler_user_id, handler_name,
+            related_document_id, related_faq_id, create_time)
+        values (#{issueId}, #{handleType}, #{handleContent}, #{handlerUserId}, #{handlerName},
+            #{relatedDocumentId}, #{relatedFaqId}, sysdate())
+    </insert>
+</mapper>

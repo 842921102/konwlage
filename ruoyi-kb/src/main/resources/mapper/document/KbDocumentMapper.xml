@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.document.mapper.KbDocumentMapper">
+    <resultMap type="com.ruoyi.kb.document.domain.KbDocument" id="KbDocumentResult">
+        <result property="id" column="id"/>
+        <result property="spaceId" column="space_id"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="docName" column="doc_name"/>
+        <result property="docType" column="doc_type"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="fileHash" column="file_hash"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="ownerUserId" column="owner_user_id"/>
+        <result property="tags" column="tags"/>
+        <result property="difyDocumentId" column="dify_document_id"/>
+        <result property="effectiveTime" column="effective_time"/>
+        <result property="expireTime" column="expire_time"/>
+        <result property="parseStatus" column="parse_status"/>
+        <result property="publishStatus" column="publish_status"/>
+        <result property="permissionMode" column="permission_mode"/>
+        <result property="uploadUserId" column="upload_user_id"/>
+        <result property="isPublic" column="is_public"/>
+        <result property="failReason" column="fail_reason"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+    <sql id="selectVo">select id, space_id, category_id, doc_name, doc_type, file_url, file_size, file_hash, version_no, owner_user_id, tags, dify_document_id, effective_time, expire_time, parse_status, publish_status, permission_mode, upload_user_id, is_public, fail_reason, create_by, create_time, update_by, update_time, remark, del_flag from kb_document</sql>
+    <select id="selectKbDocumentById" resultMap="KbDocumentResult"> <include refid="selectVo"/> where id = #{id} and del_flag = '0' </select>
+    <select id="selectKbDocumentList" resultMap="KbDocumentResult">
+        <include refid="selectVo"/><where> and del_flag = '0'
+            <if test="spaceId != null"> and space_id = #{spaceId}</if>
+            <if test="categoryId != null"> and category_id = #{categoryId}</if>
+            <if test="docName != null and docName != ''"> and doc_name like concat('%', #{docName}, '%')</if>
+            <if test="docType != null and docType != ''"> and doc_type like concat('%', #{docType}, '%')</if>
+            <if test="fileUrl != null and fileUrl != ''"> and file_url like concat('%', #{fileUrl}, '%')</if>
+            <if test="fileSize != null"> and file_size = #{fileSize}</if>
+            <if test="fileHash != null and fileHash != ''"> and file_hash like concat('%', #{fileHash}, '%')</if>
+            <if test="versionNo != null and versionNo != ''"> and version_no like concat('%', #{versionNo}, '%')</if>
+            <if test="ownerUserId != null"> and owner_user_id = #{ownerUserId}</if>
+            <if test="tags != null and tags != ''"> and tags like concat('%', #{tags}, '%')</if>
+            <if test="difyDocumentId != null and difyDocumentId != ''"> and dify_document_id = #{difyDocumentId}</if>
+            <if test="parseStatus != null and parseStatus != ''"> and parse_status like concat('%', #{parseStatus}, '%')</if>
+            <if test="publishStatus != null and publishStatus != ''"> and publish_status like concat('%', #{publishStatus}, '%')</if>
+            <if test="failReason != null and failReason != ''"> and fail_reason like concat('%', #{failReason}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbDocument" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_document (space_id, category_id, doc_name, doc_type, file_url, file_size, file_hash, version_no, owner_user_id, tags, dify_document_id, parse_status, publish_status, permission_mode, upload_user_id, is_public, fail_reason, create_by, create_time) values (#{spaceId}, #{categoryId}, #{docName}, #{docType}, #{fileUrl}, #{fileSize}, #{fileHash}, #{versionNo}, #{ownerUserId}, #{tags}, #{difyDocumentId}, #{parseStatus}, #{publishStatus}, #{permissionMode}, #{uploadUserId}, #{isPublic}, #{failReason}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbDocument">
+        update kb_document<set>            <if test="spaceId != null">space_id = #{spaceId}, </if>
+            <if test="categoryId != null">category_id = #{categoryId}, </if>
+            <if test="docName != null">doc_name = #{docName}, </if>
+            <if test="docType != null">doc_type = #{docType}, </if>
+            <if test="fileUrl != null">file_url = #{fileUrl}, </if>
+            <if test="fileSize != null">file_size = #{fileSize}, </if>
+            <if test="fileHash != null">file_hash = #{fileHash}, </if>
+            <if test="versionNo != null">version_no = #{versionNo}, </if>
+            <if test="ownerUserId != null">owner_user_id = #{ownerUserId}, </if>
+            <if test="tags != null">tags = #{tags}, </if>
+            <if test="difyDocumentId != null">dify_document_id = #{difyDocumentId}, </if>
+            <if test="parseStatus != null">parse_status = #{parseStatus}, </if>
+            <if test="publishStatus != null">publish_status = #{publishStatus}, </if>
+            <if test="permissionMode != null">permission_mode = #{permissionMode}, </if>
+            <if test="uploadUserId != null">upload_user_id = #{uploadUserId}, </if>
+            <if test="isPublic != null">is_public = #{isPublic}, </if>
+            <if test="failReason != null">fail_reason = #{failReason}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbDocumentById">update kb_document set del_flag = '2' where id = #{id}</update>
+    <update id="deleteKbDocumentByIds">update kb_document set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

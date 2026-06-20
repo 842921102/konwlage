@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.qa.mapper.KbChatReferenceMapper">
+    <resultMap type="com.ruoyi.kb.qa.domain.KbChatReference" id="KbChatReferenceResult">
+        <result property="id" column="id"/>
+        <result property="messageId" column="message_id"/>
+        <result property="documentId" column="document_id"/>
+        <result property="spaceId" column="space_id"/>
+        <result property="documentName" column="document_name"/>
+        <result property="quoteContent" column="quote_content"/>
+        <result property="score" column="score"/>
+        <result property="pageNo" column="page_no"/>
+        <result property="sectionTitle" column="section_title"/>
+        <result property="difySegmentId" column="dify_segment_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+    <sql id="selectVo">select id, message_id, document_id, space_id, document_name, quote_content, score, page_no, section_title, dify_segment_id, create_time from kb_chat_reference</sql>
+    <select id="selectKbChatReferenceById" resultMap="KbChatReferenceResult"> <include refid="selectVo"/> where id = #{id} </select>
+    <select id="selectKbChatReferenceList" resultMap="KbChatReferenceResult">
+        <include refid="selectVo"/><where>
+            <if test="messageId != null"> and message_id = #{messageId}</if>
+            <if test="documentId != null"> and document_id = #{documentId}</if>
+            <if test="spaceId != null"> and space_id = #{spaceId}</if>
+            <if test="documentName != null and documentName != ''"> and document_name like concat('%', #{documentName}, '%')</if>
+            <if test="quoteContent != null and quoteContent != ''"> and quote_content like concat('%', #{quoteContent}, '%')</if>
+            <if test="score != null"> and score = #{score}</if>
+            <if test="pageNo != null"> and page_no = #{pageNo}</if>
+            <if test="sectionTitle != null and sectionTitle != ''"> and section_title like concat('%', #{sectionTitle}, '%')</if>
+            <if test="difySegmentId != null and difySegmentId != ''"> and dify_segment_id like concat('%', #{difySegmentId}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbChatReference" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_chat_reference (message_id, document_id, space_id, document_name, quote_content, score, page_no, section_title, dify_segment_id, create_time) values (#{messageId}, #{documentId}, #{spaceId}, #{documentName}, #{quoteContent}, #{score}, #{pageNo}, #{sectionTitle}, #{difySegmentId}, sysdate())
+    </insert>
+    <update id="updateKbChatReference">
+        update kb_chat_reference<set>            <if test="messageId != null">message_id = #{messageId}, </if>
+            <if test="documentId != null">document_id = #{documentId}, </if>
+            <if test="spaceId != null">space_id = #{spaceId}, </if>
+            <if test="documentName != null">document_name = #{documentName}, </if>
+            <if test="quoteContent != null">quote_content = #{quoteContent}, </if>
+            <if test="score != null">score = #{score}, </if>
+            <if test="pageNo != null">page_no = #{pageNo}, </if>
+            <if test="sectionTitle != null">section_title = #{sectionTitle}, </if>
+            <if test="difySegmentId != null">dify_segment_id = #{difySegmentId}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbChatReferenceById">delete from kb_chat_reference where id = #{id}</update>
+    <update id="deleteKbChatReferenceByIds">delete from kb_chat_reference where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

@@ -2,6 +2,7 @@ import auth from '@/plugins/auth'
 import router, { constantRoutes, dynamicRoutes } from '@/router'
 import { getRouters } from '@/api/menu'
 import Layout from '@/layout/index'
+import KbPortalLayout from '@/layout/KbPortalLayout'
 import ParentView from '@/components/ParentView'
 import InnerLink from '@/layout/components/InnerLink'
 
@@ -38,6 +39,7 @@ const permission = {
           const rdata = JSON.parse(JSON.stringify(res.data))
           const sidebarRoutes = filterAsyncRouter(sdata)
           const rewriteRoutes = filterAsyncRouter(rdata, false, true)
+          patchKbPortalRoutes(rewriteRoutes)
           const asyncRoutes = filterDynamicRoutes(dynamicRoutes)
           rewriteRoutes.push({ path: '*', redirect: '/404', hidden: true })
           router.addRoutes(asyncRoutes)
@@ -61,7 +63,9 @@ function filterAsyncRouter(asyncRouterMap, lastRouter = false, type = false) {
     if (route.component) {
       // Layout ParentView 组件特殊处理
       if (route.component === 'Layout') {
-        route.component = Layout
+        route.component = isKbPortalRoute(route) ? KbPortalLayout : Layout
+      } else if (route.component === 'KbPortalLayout') {
+        route.component = KbPortalLayout
       } else if (route.component === 'ParentView') {
         route.component = ParentView
       } else if (route.component === 'InnerLink') {
@@ -91,6 +95,73 @@ function filterChildren(childrenMap, lastRouter = false) {
     }
   })
   return children
+}
+
+function isKbPortalRoute(route) {
+  const path = route.path || ''
+  return path === '/kb' || path.startsWith('/kb/')
+}
+
+function pickDefaultChild(prefix, paths) {
+  const exact = paths.filter(p => p.startsWith(prefix + '/'))
+  if (!exact.length) {
+    return null
+  }
+  for (const name of ['index', 'user', 'operlog']) {
+    const candidate = prefix + '/' + name
+    if (exact.includes(candidate)) {
+      return candidate
+    }
+  }
+  return exact.sort()[0]
+}
+
+function addMissingParentRedirects(route) {
+  if (!route.children || !route.children.length) {
+    return
+  }
+  const paths = route.children
+    .filter(child => child.path && !child.redirect)
+    .map(child => child.path)
+  const prefixes = new Set()
+  paths.forEach(path => {
+    const parts = path.split('/')
+    for (let i = 1; i < parts.length; i++) {
+      prefixes.add(parts.slice(0, i).join('/'))
+    }
+  })
+  const redirects = []
+  prefixes.forEach(prefix => {
+    if (paths.includes(prefix) || route.children.some(child => child.path === prefix)) {
+      return
+    }
+    const target = pickDefaultChild(prefix, paths)
+    if (!target) {
+      return
+    }
+    redirects.push({
+      path: prefix,
+      redirect: `${route.path}/${target}`.replace(/\/+/g, '/'),
+      hidden: true
+    })
+  })
+  if (redirects.length) {
+    route.children = redirects.concat(route.children)
+  }
+}
+
+function patchKbPortalRoutes(routes) {
+  routes.forEach(route => {
+    if (route.path === '/kb') {
+      route.redirect = '/kb/home'
+      route.alwaysShow = true
+      route.hidden = true
+    }
+    if (route.children && route.children.length) {
+      addMissingParentRedirects(route)
+      patchKbPortalRoutes(route.children)
+    }
+  })
 }
 
 // 动态路由遍历，验证是否具备权限

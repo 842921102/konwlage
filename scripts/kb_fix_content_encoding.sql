@@ -1,0 +1,14 @@
+-- Fix garbled KB demo content (apply with --default-character-set=utf8mb4)
+USE knowl_db;
+SET NAMES utf8mb4;
+
+UPDATE kb_enterprise SET system_name=UNHEX('e4bc81e4b89ae7a781e69c89e58c9620414920e79fa5e8af86e5ba93'), enterprise_name=UNHEX('e7a4bae4be8be7a791e68a80e69c89e99990e585ace58fb8') WHERE id=1;
+UPDATE kb_document SET doc_name=UNHEX('e59198e5b7a5e6898be5868c203230323620e789882e706466'), tags=UNHEX('e585a5e8818c2ce588b6e5baa6') WHERE id=1;
+UPDATE kb_document SET doc_name=UNHEX('e68aa5e99480e588b6e5baa6e8afb4e6988e2e706466'), tags=UNHEX('e68aa5e994802ce8b4a2e58aa1') WHERE id=2;
+UPDATE kb_document SET doc_name=UNHEX('e4baa7e59381e5ae89e8a385e8afb4e6988e2076332e322e706466'), tags=UNHEX('e4baa7e593812ce5ae89e8a385') WHERE id=3;
+UPDATE kb_document SET doc_name=UNHEX('e4baa7e593812046415120e6b187e680bb2e646f6378'), tags=UNHEX('4641512ce4baa7e59381') WHERE id=4;
+UPDATE kb_document SET doc_name=UNHEX('e4bfa1e681afe5ae89e585a8e8a784e88c832e706466'), tags=UNHEX('e5ae89e585a82ce8a784e88c83') WHERE id=5;
+UPDATE kb_faq SET question=UNHEX('e696b0e59198e5b7a5e585a5e8818ce6b581e7a88be99c80e8a681e58786e5a487e593aae4ba9be8b584e69699efbc9f'), answer=UNHEX('e99c80e58786e5a487e8baabe4bbbde8af81e38081e5ada6e58e86e8af81e6988ee38081e993b6e8a18ce58da1e4bfa1e681afe58f8ae58ab3e58aa8e59088e5908cefbc8ce8afa6e8a781e59198e5b7a5e6898be5868ce7acac32e7aba0e38082') WHERE space_id=1 AND sort_order=1;
+UPDATE kb_faq SET question=UNHEX('e8afb7e680bbe7bb93e585ace58fb8e68aa5e99480e588b6e5baa6e4b8ade79a84e585b3e994aee8a681e6b182'), answer=UNHEX('e68aa5e99480e99c80e59ca83330e5a4a9e58685e68f90e4baa4efbc8ce99c80e99984e58f91e7a5a8e58e9fe4bbb6efbc8ce983a8e997a8e8b49fe8b4a3e4babae5aea1e689b9e5908ee4baa4e8b4a2e58aa1e38082') WHERE space_id=1 AND sort_order=2;
+UPDATE kb_faq SET question=UNHEX('e69fa5e8afa2e4baa7e59381e8b584e69699e5ba93e4b8ade585b3e4ba8ee5ae89e8a385e8afb4e6988ee79a84e58685e5aeb9'), answer=UNHEX('e5ae89e8a385e5898de8afb7e7a1aee8aea4e794b5e6ba90e4b88ee78eafe5a283e8a681e6b182efbc8ce8afa6e7bb86e6ada5e9aaa4e8a781e3808ae4baa7e59381e5ae89e8a385e8afb4e6988e2076332e32e3808be38082') WHERE space_id=2 AND sort_order=3;
+UPDATE kb_faq SET question=UNHEX('e69c80e8bf91e69bb4e696b0e4ba86e593aae4ba9be79fa5e8af86e69687e6a1a3efbc9f'), answer=UNHEX('e58fafe59ca8e9a696e9a1b5e3808ce69c80e8bf91e69bb4e696b0e69687e6a1a3e3808de68896e79fa5e8af86e5ba93e69687e6a1a3e7aea1e79086e4b8ade69fa5e79c8be38082') WHERE space_id=1 AND sort_order=4;

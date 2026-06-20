@@ -1,18 +1,20 @@
 <template>
-  <el-form ref="form" :model="user" :rules="formRules" label-width="80px">
-    <el-form-item label="旧密码" prop="oldPassword">
-      <el-input v-model="user.oldPassword" placeholder="请输入旧密码" type="password" show-password/>
-    </el-form-item>
-    <el-form-item label="新密码" prop="newPassword" :rules="infoPwdValidator">
-      <el-input v-model="user.newPassword" placeholder="请输入新密码" type="password" show-password/>
-    </el-form-item>
-    <el-form-item label="确认密码" prop="confirmPassword">
-      <el-input v-model="user.confirmPassword" placeholder="请确认新密码" type="password" show-password/>
-    </el-form-item>
-    <el-form-item>
-      <el-button type="primary" size="mini" @click="submit">保存</el-button>
-      <el-button type="danger" size="mini" @click="close">关闭</el-button>
-    </el-form-item>
+  <el-form ref="form" :model="user" :rules="formRules" label-position="top" class="kb-profile-form">
+    <div class="kb-profile-form__grid">
+      <el-form-item label="旧密码" prop="oldPassword" class="kb-profile-form__full">
+        <el-input v-model="user.oldPassword" placeholder="请输入当前登录密码" type="password" show-password />
+      </el-form-item>
+      <el-form-item label="新密码" prop="newPassword" :rules="infoPwdValidator">
+        <el-input v-model="user.newPassword" placeholder="请输入新密码" type="password" show-password />
+      </el-form-item>
+      <el-form-item label="确认密码" prop="confirmPassword">
+        <el-input v-model="user.confirmPassword" placeholder="请再次输入新密码" type="password" show-password />
+      </el-form-item>
+      <el-form-item class="kb-profile-form__full kb-profile-form__actions">
+        <el-button type="primary" @click="submit">更新密码</el-button>
+        <el-button @click="goBack">返回首页</el-button>
+      </el-form-item>
+    </div>
   </el-form>
 </template>
 
@@ -58,12 +60,15 @@ export default {
         if (valid) {
           updateUserPwd(this.user.oldPassword, this.user.newPassword).then(() => {
             this.$modal.msgSuccess("修改成功")
+            this.user.oldPassword = undefined
+            this.user.newPassword = undefined
+            this.user.confirmPassword = undefined
           })
         }
       })
     },
-    close() {
-      this.$tab.closePage()
+    goBack() {
+      this.$router.push('/kb/home')
     }
   }
 }

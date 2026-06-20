@@ -1,0 +1,79 @@
+package com.ruoyi.kb.document.controller;
+import java.util.List;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.bind.annotation.*;
+import com.ruoyi.common.annotation.Log;
+import com.ruoyi.common.core.controller.BaseController;
+import com.ruoyi.common.core.domain.AjaxResult;
+import com.ruoyi.common.enums.BusinessType;
+import com.ruoyi.kb.document.domain.KbDocument;
+import com.ruoyi.kb.document.service.IKbDocumentService;
+import com.ruoyi.kb.permission.service.DocumentPermissionService;
+import com.ruoyi.kb.permission.service.KbSpacePermissionService;
+import com.ruoyi.kb.permission.mapper.KbPermissionUserMapper;
+import com.ruoyi.common.utils.poi.ExcelUtil;
+import com.ruoyi.common.core.page.TableDataInfo;
+@RestController
+@RequestMapping("/kb/document/document")
+public class KbDocumentController extends BaseController {
+    @Autowired private IKbDocumentService service;
+    @Autowired private KbSpacePermissionService permissionService;
+    @Autowired private DocumentPermissionService documentPermissionService;
+    @Autowired private KbPermissionUserMapper permissionUserMapper;
+    @PreAuthorize("@ss.hasPermi('kb:document:list')")
+    @GetMapping("/list")
+    public TableDataInfo list(KbDocument query) {
+        startPage();
+        List<KbDocument> rows = permissionService.isEnterpriseAdmin(getUserId())
+            ? service.selectKbDocumentList(query)
+            : service.selectKbDocumentListForUser(getUserId(), query);
+        enrichDocuments(rows, getUserId());
+        return getDataTable(rows);
+    }
+
+    private void enrichDocuments(List<KbDocument> rows, Long userId) {
+        for (KbDocument doc : rows) {
+            doc.setVisibleScopeLabel(documentPermissionService.visibleScopeLabel(doc));
+            if (doc.getUploadUserId() != null) {
+                doc.setUploadUserName(permissionUserMapper.selectNickNameByUserId(doc.getUploadUserId()));
+            }
+            doc.setCanManageFlag(documentPermissionService.canManage(userId, doc.getId()));
+        }
+    }
+    @PreAuthorize("@ss.hasPermi('kb:document:export')")
+    @Log(title = "文档", businessType = BusinessType.EXPORT)
+    @PostMapping("/export")
+    public void export(HttpServletResponse response, KbDocument query) {
+        ExcelUtil<KbDocument> util = new ExcelUtil<>(KbDocument.class);
+        util.exportExcel(response, service.selectKbDocumentList(query), "文档");
+    }
+    @PreAuthorize("@ss.hasPermi('kb:document:query')")
+    @GetMapping("/{id}")
+    public AjaxResult getInfo(@PathVariable Long id) {
+        if (!documentPermissionService.canView(getUserId(), id)) {
+            return error("您暂无该文档的查看权限");
+        }
+        return success(service.selectKbDocumentById(id));
+    }
+    @PreAuthorize("@ss.hasPermi('kb:document:add')")
+    @Log(title = "文档", businessType = BusinessType.INSERT)
+    @PostMapping
+    public AjaxResult add(@RequestBody KbDocument entity) { entity.setCreateBy(getUsername()); return toAjax(service.insertKbDocument(entity)); }
+    @PreAuthorize("@ss.hasPermi('kb:document:edit')")
+    @Log(title = "文档", businessType = BusinessType.UPDATE)
+    @PutMapping
+    public AjaxResult edit(@RequestBody KbDocument entity) { entity.setUpdateBy(getUsername()); return toAjax(service.updateKbDocument(entity)); }
+    @PreAuthorize("@ss.hasPermi('kb:document:remove')")
+    @Log(title = "文档", businessType = BusinessType.DELETE)
+    @DeleteMapping("/{ids}")
+    public AjaxResult remove(@PathVariable Long[] ids) {
+        for (Long id : ids) {
+            if (!documentPermissionService.canManage(getUserId(), id)) {
+                return error("您暂无文档「" + id + "」的删除权限");
+            }
+        }
+        return toAjax(service.deleteKbDocumentByIds(ids));
+    }
+}

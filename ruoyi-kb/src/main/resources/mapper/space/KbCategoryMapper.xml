@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.space.mapper.KbCategoryMapper">
+    <resultMap type="com.ruoyi.kb.space.domain.KbCategory" id="KbCategoryResult">
+        <result property="id" column="id"/>
+        <result property="parentId" column="parent_id"/>
+        <result property="categoryName" column="category_name"/>
+        <result property="categoryCode" column="category_code"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+    <sql id="selectVo">select id, parent_id, category_name, category_code, sort_order, status, create_by, create_time, update_by, update_time, remark, del_flag from kb_category</sql>
+    <select id="selectKbCategoryById" resultMap="KbCategoryResult"> <include refid="selectVo"/> where id = #{id} and del_flag = '0' </select>
+    <select id="selectKbCategoryList" resultMap="KbCategoryResult">
+        <include refid="selectVo"/><where> and del_flag = '0'
+            <if test="parentId != null"> and parent_id = #{parentId}</if>
+            <if test="categoryName != null and categoryName != ''"> and category_name like concat('%', #{categoryName}, '%')</if>
+            <if test="categoryCode != null and categoryCode != ''"> and category_code like concat('%', #{categoryCode}, '%')</if>
+            <if test="sortOrder != null"> and sort_order = #{sortOrder}</if>
+            <if test="status != null and status != ''"> and status like concat('%', #{status}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbCategory" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_category (parent_id, category_name, category_code, sort_order, status, create_by, create_time) values (#{parentId}, #{categoryName}, #{categoryCode}, #{sortOrder}, #{status}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbCategory">
+        update kb_category<set>            <if test="parentId != null">parent_id = #{parentId}, </if>
+            <if test="categoryName != null">category_name = #{categoryName}, </if>
+            <if test="categoryCode != null">category_code = #{categoryCode}, </if>
+            <if test="sortOrder != null">sort_order = #{sortOrder}, </if>
+            <if test="status != null">status = #{status}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbCategoryById">update kb_category set del_flag = '2' where id = #{id}</update>
+    <update id="deleteKbCategoryByIds">update kb_category set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

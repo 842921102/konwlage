@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.auth.mapper.KbLoginConfigMapper">
+    <resultMap type="com.ruoyi.kb.auth.domain.KbLoginConfig" id="ConfigResult">
+        <result property="id" column="id"/>
+        <result property="provider" column="provider"/>
+        <result property="enabled" column="enabled"/>
+        <result property="clientId" column="client_id"/>
+        <result property="clientSecret" column="client_secret"/>
+        <result property="corpId" column="corp_id"/>
+        <result property="agentId" column="agent_id"/>
+        <result property="redirectUri" column="redirect_uri"/>
+        <result property="scope" column="scope"/>
+        <result property="bindMode" column="bind_mode"/>
+        <result property="isAdminLogin" column="is_admin_login"/>
+        <result property="isEmployeeLogin" column="is_employee_login"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <sql id="selectVo">
+        select id, provider, enabled, client_id, client_secret, corp_id, agent_id, redirect_uri, scope,
+               bind_mode, is_admin_login, is_employee_login, remark, create_by, create_time, update_by, update_time
+        from kb_login_config
+    </sql>
+    <select id="selectById" resultMap="ConfigResult"><include refid="selectVo"/> where id = #{id}</select>
+    <select id="selectByProvider" resultMap="ConfigResult"><include refid="selectVo"/> where provider = #{provider}</select>
+    <select id="selectList" resultMap="ConfigResult">
+        <include refid="selectVo"/>
+        <where>
+            <if test="provider != null and provider != ''"> and provider = #{provider}</if>
+            <if test="enabled != null and enabled != ''"> and enabled = #{enabled}</if>
+        </where>
+        order by id asc
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_login_config (provider, enabled, client_id, client_secret, corp_id, agent_id, redirect_uri, scope,
+            bind_mode, is_admin_login, is_employee_login, remark, create_by, create_time)
+        values (#{provider}, #{enabled}, #{clientId}, #{clientSecret}, #{corpId}, #{agentId}, #{redirectUri}, #{scope},
+            #{bindMode}, #{isAdminLogin}, #{isEmployeeLogin}, #{remark}, #{createBy}, sysdate())
+    </insert>
+    <update id="update">
+        update kb_login_config
+        <set>
+            <if test="enabled != null">enabled = #{enabled},</if>
+            <if test="clientId != null">client_id = #{clientId},</if>
+            <if test="clientSecret != null and clientSecret != ''">client_secret = #{clientSecret},</if>
+            <if test="corpId != null">corp_id = #{corpId},</if>
+            <if test="agentId != null">agent_id = #{agentId},</if>
+            <if test="redirectUri != null">redirect_uri = #{redirectUri},</if>
+            <if test="scope != null">scope = #{scope},</if>
+            <if test="bindMode != null">bind_mode = #{bindMode},</if>
+            <if test="isAdminLogin != null">is_admin_login = #{isAdminLogin},</if>
+            <if test="isEmployeeLogin != null">is_employee_login = #{isEmployeeLogin},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+</mapper>

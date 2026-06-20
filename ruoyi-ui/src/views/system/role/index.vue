@@ -549,7 +549,7 @@ export default {
     /** 分配用户操作 */
     handleAuthUser(row) {
       const roleId = row.roleId
-      this.$router.push("/system/role-auth/user/" + roleId)
+      this.$router.push("/kb/more/role-auth/user/" + roleId)
     },
     /** 提交按钮 */
     submitForm() {

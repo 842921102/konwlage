@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.feedback.mapper.KbIssueMapper">
+    <resultMap type="com.ruoyi.kb.feedback.domain.KbIssue" id="KbIssueResult">
+        <result property="id" column="id"/>
+        <result property="issueTitle" column="issue_title"/>
+        <result property="issueContent" column="issue_content"/>
+        <result property="sourceType" column="source_type"/>
+        <result property="sourceId" column="source_id"/>
+        <result property="spaceId" column="space_id"/>
+        <result property="priority" column="priority"/>
+        <result property="ownerUserId" column="owner_user_id"/>
+        <result property="status" column="status"/>
+        <result property="handleResult" column="handle_result"/>
+        <result property="relatedDocumentId" column="related_document_id"/>
+        <result property="relatedFaqId" column="related_faq_id"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+    <sql id="selectVo">select id, issue_title, issue_content, source_type, source_id, space_id, priority, owner_user_id, status, handle_result, related_document_id, related_faq_id, create_by, create_time, update_by, update_time, del_flag from kb_issue</sql>
+    <select id="selectKbIssueById" resultMap="KbIssueResult"> <include refid="selectVo"/> where id = #{id} and del_flag = '0' </select>
+    <select id="selectKbIssueList" resultMap="KbIssueResult">
+        <include refid="selectVo"/><where> and del_flag = '0'
+            <if test="issueTitle != null and issueTitle != ''"> and issue_title like concat('%', #{issueTitle}, '%')</if>
+            <if test="issueContent != null and issueContent != ''"> and issue_content like concat('%', #{issueContent}, '%')</if>
+            <if test="sourceType != null and sourceType != ''"> and source_type like concat('%', #{sourceType}, '%')</if>
+            <if test="sourceId != null"> and source_id = #{sourceId}</if>
+            <if test="spaceId != null"> and space_id = #{spaceId}</if>
+            <if test="priority != null and priority != ''"> and priority like concat('%', #{priority}, '%')</if>
+            <if test="ownerUserId != null"> and owner_user_id = #{ownerUserId}</if>
+            <if test="params.viewerUserId != null">
+                and (owner_user_id = #{params.viewerUserId}
+                or space_id in (select id from kb_space where owner_user_id = #{params.viewerUserId} and del_flag = '0'))
+            </if>
+            <if test="status != null and status != ''"> and status like concat('%', #{status}, '%')</if>
+            <if test="handleResult != null and handleResult != ''"> and handle_result like concat('%', #{handleResult}, '%')</if>
+            <if test="relatedDocumentId != null"> and related_document_id = #{relatedDocumentId}</if></where> order by update_time desc, id desc
+    </select>
+    <insert id="insertKbIssue" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_issue (issue_title, issue_content, source_type, source_id, space_id, priority, owner_user_id, status, handle_result, related_document_id, create_by, create_time) values (#{issueTitle}, #{issueContent}, #{sourceType}, #{sourceId}, #{spaceId}, #{priority}, #{ownerUserId}, #{status}, #{handleResult}, #{relatedDocumentId}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbIssue">
+        update kb_issue<set>            <if test="issueTitle != null">issue_title = #{issueTitle}, </if>
+            <if test="issueContent != null">issue_content = #{issueContent}, </if>
+            <if test="sourceType != null">source_type = #{sourceType}, </if>
+            <if test="sourceId != null">source_id = #{sourceId}, </if>
+            <if test="spaceId != null">space_id = #{spaceId}, </if>
+            <if test="priority != null">priority = #{priority}, </if>
+            <if test="ownerUserId != null">owner_user_id = #{ownerUserId}, </if>
+            <if test="status != null">status = #{status}, </if>
+            <if test="handleResult != null">handle_result = #{handleResult}, </if>
+            <if test="relatedDocumentId != null">related_document_id = #{relatedDocumentId}, </if>
+            <if test="relatedFaqId != null">related_faq_id = #{relatedFaqId}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbIssueById">update kb_issue set del_flag = '2' where id = #{id}</update>
+    <update id="deleteKbIssueByIds">update kb_issue set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

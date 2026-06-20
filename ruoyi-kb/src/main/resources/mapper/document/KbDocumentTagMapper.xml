@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.document.mapper.KbDocumentTagMapper">
+    <resultMap type="com.ruoyi.kb.document.domain.KbDocumentTag" id="KbDocumentTagResult">
+        <result property="id" column="id"/>
+        <result property="tagName" column="tag_name"/>
+        <result property="tagCode" column="tag_code"/>
+        <result property="color" column="color"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+    <sql id="selectVo">select id, tag_name, tag_code, color, sort_order, status, create_by, create_time, update_by, update_time, del_flag from kb_document_tag</sql>
+    <select id="selectKbDocumentTagById" resultMap="KbDocumentTagResult"> <include refid="selectVo"/> where id = #{id} and del_flag = '0' </select>
+    <select id="selectKbDocumentTagList" resultMap="KbDocumentTagResult">
+        <include refid="selectVo"/><where> and del_flag = '0'
+            <if test="tagName != null and tagName != ''"> and tag_name like concat('%', #{tagName}, '%')</if>
+            <if test="tagCode != null and tagCode != ''"> and tag_code like concat('%', #{tagCode}, '%')</if>
+            <if test="color != null and color != ''"> and color like concat('%', #{color}, '%')</if>
+            <if test="sortOrder != null"> and sort_order = #{sortOrder}</if>
+            <if test="status != null and status != ''"> and status like concat('%', #{status}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbDocumentTag" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_document_tag (tag_name, tag_code, color, sort_order, status, create_by, create_time) values (#{tagName}, #{tagCode}, #{color}, #{sortOrder}, #{status}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbDocumentTag">
+        update kb_document_tag<set>            <if test="tagName != null">tag_name = #{tagName}, </if>
+            <if test="tagCode != null">tag_code = #{tagCode}, </if>
+            <if test="color != null">color = #{color}, </if>
+            <if test="sortOrder != null">sort_order = #{sortOrder}, </if>
+            <if test="status != null">status = #{status}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbDocumentTagById">update kb_document_tag set del_flag = '2' where id = #{id}</update>
+    <update id="deleteKbDocumentTagByIds">update kb_document_tag set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

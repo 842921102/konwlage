@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.license.mapper.KbLicenseMapper">
+    <resultMap type="com.ruoyi.kb.license.domain.KbLicense" id="KbLicenseResult">
+        <result property="id" column="id"/>
+        <result property="licenseNo" column="license_no"/>
+        <result property="enterpriseName" column="enterprise_name"/>
+        <result property="creditCode" column="credit_code"/>
+        <result property="licenseVersion" column="license_version"/>
+        <result property="maxUsers" column="max_users"/>
+        <result property="maxSpaces" column="max_spaces"/>
+        <result property="maxDocuments" column="max_documents"/>
+        <result property="startTime" column="start_time"/>
+        <result property="expireTime" column="expire_time"/>
+        <result property="machineCode" column="machine_code"/>
+        <result property="licenseContent" column="license_content"/>
+        <result property="licenseStatus" column="license_status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <sql id="selectVo">select id, license_no, enterprise_name, credit_code, license_version, max_users, max_spaces, max_documents, start_time, expire_time, machine_code, license_content, license_status, create_by, create_time, update_by, update_time from kb_license</sql>
+    <select id="selectKbLicenseById" resultMap="KbLicenseResult"> <include refid="selectVo"/> where id = #{id} </select>
+    <select id="selectKbLicenseList" resultMap="KbLicenseResult">
+        <include refid="selectVo"/><where>
+            <if test="licenseNo != null and licenseNo != ''"> and license_no like concat('%', #{licenseNo}, '%')</if>
+            <if test="enterpriseName != null and enterpriseName != ''"> and enterprise_name like concat('%', #{enterpriseName}, '%')</if>
+            <if test="creditCode != null and creditCode != ''"> and credit_code like concat('%', #{creditCode}, '%')</if>
+            <if test="licenseVersion != null and licenseVersion != ''"> and license_version like concat('%', #{licenseVersion}, '%')</if>
+            <if test="maxUsers != null"> and max_users = #{maxUsers}</if>
+            <if test="maxSpaces != null"> and max_spaces = #{maxSpaces}</if>
+            <if test="maxDocuments != null"> and max_documents = #{maxDocuments}</if>
+            <if test="machineCode != null and machineCode != ''"> and machine_code like concat('%', #{machineCode}, '%')</if>
+            <if test="licenseContent != null and licenseContent != ''"> and license_content like concat('%', #{licenseContent}, '%')</if>
+            <if test="licenseStatus != null and licenseStatus != ''"> and license_status like concat('%', #{licenseStatus}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbLicense" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_license (license_no, enterprise_name, credit_code, license_version, max_users, max_spaces, max_documents, start_time, expire_time, machine_code, license_content, license_status, create_by, create_time) values (#{licenseNo}, #{enterpriseName}, #{creditCode}, #{licenseVersion}, #{maxUsers}, #{maxSpaces}, #{maxDocuments}, #{startTime}, #{expireTime}, #{machineCode}, #{licenseContent}, #{licenseStatus}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbLicense">
+        update kb_license<set>            <if test="licenseNo != null">license_no = #{licenseNo}, </if>
+            <if test="enterpriseName != null">enterprise_name = #{enterpriseName}, </if>
+            <if test="creditCode != null">credit_code = #{creditCode}, </if>
+            <if test="licenseVersion != null">license_version = #{licenseVersion}, </if>
+            <if test="maxUsers != null">max_users = #{maxUsers}, </if>
+            <if test="maxSpaces != null">max_spaces = #{maxSpaces}, </if>
+            <if test="maxDocuments != null">max_documents = #{maxDocuments}, </if>
+            <if test="startTime != null">start_time = #{startTime}, </if>
+            <if test="expireTime != null">expire_time = #{expireTime}, </if>
+            <if test="machineCode != null">machine_code = #{machineCode}, </if>
+            <if test="licenseContent != null">license_content = #{licenseContent}, </if>
+            <if test="licenseStatus != null">license_status = #{licenseStatus}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbLicenseById">delete from kb_license where id = #{id}</update>
+    <update id="deleteKbLicenseByIds">delete from kb_license where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

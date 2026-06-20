@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.qa.mapper.KbChatMessageMapper">
+    <resultMap type="com.ruoyi.kb.qa.domain.KbChatMessage" id="KbChatMessageResult">
+        <result property="id" column="id"/>
+        <result property="sessionId" column="session_id"/>
+        <result property="spaceId" column="space_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="questionContent" column="question_content"/>
+        <result property="answerContent" column="answer_content"/>
+        <result property="difyMessageId" column="dify_message_id"/>
+        <result property="hitKnowledge" column="hit_knowledge"/>
+        <result property="hasReference" column="has_reference"/>
+        <result property="feedbackStatus" column="feedback_status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+    <sql id="selectVo">select id, session_id, space_id, user_id, question_content, answer_content, dify_message_id, hit_knowledge, has_reference, feedback_status, create_time from kb_chat_message</sql>
+    <select id="selectKbChatMessageById" resultMap="KbChatMessageResult"> <include refid="selectVo"/> where id = #{id} </select>
+    <select id="selectKbChatMessageList" resultMap="KbChatMessageResult">
+        <include refid="selectVo"/><where>
+            <if test="sessionId != null"> and session_id = #{sessionId}</if>
+            <if test="spaceId != null"> and space_id = #{spaceId}</if>
+            <if test="userId != null"> and user_id = #{userId}</if>
+            <if test="questionContent != null and questionContent != ''"> and question_content like concat('%', #{questionContent}, '%')</if>
+            <if test="answerContent != null and answerContent != ''"> and answer_content like concat('%', #{answerContent}, '%')</if>
+            <if test="difyMessageId != null and difyMessageId != ''"> and dify_message_id like concat('%', #{difyMessageId}, '%')</if>
+            <if test="hitKnowledge != null and hitKnowledge != ''"> and hit_knowledge like concat('%', #{hitKnowledge}, '%')</if>
+            <if test="hasReference != null and hasReference != ''"> and has_reference like concat('%', #{hasReference}, '%')</if>
+            <if test="feedbackStatus != null and feedbackStatus != ''"> and feedback_status like concat('%', #{feedbackStatus}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbChatMessage" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_chat_message (session_id, space_id, user_id, question_content, answer_content, dify_message_id, hit_knowledge, has_reference, feedback_status, create_time) values (#{sessionId}, #{spaceId}, #{userId}, #{questionContent}, #{answerContent}, #{difyMessageId}, #{hitKnowledge}, #{hasReference}, #{feedbackStatus}, sysdate())
+    </insert>
+    <update id="updateKbChatMessage">
+        update kb_chat_message<set>            <if test="sessionId != null">session_id = #{sessionId}, </if>
+            <if test="spaceId != null">space_id = #{spaceId}, </if>
+            <if test="userId != null">user_id = #{userId}, </if>
+            <if test="questionContent != null">question_content = #{questionContent}, </if>
+            <if test="answerContent != null">answer_content = #{answerContent}, </if>
+            <if test="difyMessageId != null">dify_message_id = #{difyMessageId}, </if>
+            <if test="hitKnowledge != null">hit_knowledge = #{hitKnowledge}, </if>
+            <if test="hasReference != null">has_reference = #{hasReference}, </if>
+            <if test="feedbackStatus != null">feedback_status = #{feedbackStatus}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbChatMessageById">delete from kb_chat_message where id = #{id}</update>
+    <update id="deleteKbChatMessageByIds">delete from kb_chat_message where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

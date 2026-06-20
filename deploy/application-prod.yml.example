@@ -1,0 +1,24 @@
+# Copy to ruoyi-admin/src/main/resources/application-prod.yml on deployment
+
+server:
+  port: 8080
+
+spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/knowl_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: root
+    password: ${MYSQL_ROOT_PASSWORD:knowl123}
+  redis:
+    host: redis
+    port: 6379
+
+ruoyi:
+  profile: /upload
+
+logging:
+  level:
+    com.ruoyi: info
+
+# AI 引擎（Dify）仅由 Java 后端内网调用，配置保存在数据库 kb_dify_config 表。
+# 在管理界面「更多 → AI 引擎配置」填写，勿在此文件写入 API Key。
+# Docker 同网络示例地址：http://dify-api:5001/v1

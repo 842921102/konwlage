@@ -5,6 +5,7 @@ Vue.use(Router)
 
 /* Layout */
 import Layout from '@/layout'
+import KbPortalLayout from '@/layout/KbPortalLayout'
 
 /**
  * Note: 路由配置项
@@ -47,6 +48,11 @@ export const constantRoutes = [
     hidden: true
   },
   {
+    path: '/login/social-callback',
+    component: () => import('@/views/login/social-callback'),
+    hidden: true
+  },
+  {
     path: '/register',
     component: () => import('@/views/register'),
     hidden: true
@@ -62,17 +68,49 @@ export const constantRoutes = [
     hidden: true
   },
   {
-    path: '',
-    component: Layout,
-    redirect: 'index',
-    children: [
-      {
-        path: 'index',
-        component: () => import('@/views/index'),
-        name: 'Index',
-        meta: { title: '首页', icon: 'dashboard', affix: true }
-      }
-    ]
+    path: '/',
+    redirect: '/kb/home',
+    hidden: true
+  },
+  {
+    path: '/index',
+    redirect: '/kb/home',
+    hidden: true
+  },
+  {
+    path: '/kb/knowledge',
+    redirect: '/kb/knowledge/index',
+    hidden: true
+  },
+  {
+    path: '/kb/feedback',
+    redirect: '/kb/feedback/index',
+    hidden: true
+  },
+  {
+    path: '/kb/more',
+    redirect: '/kb/more/index',
+    hidden: true
+  },
+  {
+    path: '/kb/more/admin',
+    redirect: '/kb/more/admin/user',
+    hidden: true
+  },
+  {
+    path: '/kb/more/difyConfig',
+    redirect: '/kb/more/aiEngine',
+    hidden: true
+  },
+  {
+    path: '/system/role',
+    redirect: '/kb/more/role',
+    hidden: true
+  },
+  {
+    path: '/system/log',
+    redirect: '/system/log/operlog',
+    hidden: true
   },
   {
     path: '/lock',
@@ -82,7 +120,7 @@ export const constantRoutes = [
   },
   {
     path: '/user',
-    component: Layout,
+    component: KbPortalLayout,
     hidden: true,
     redirect: 'noredirect',
     children: [
@@ -114,7 +152,7 @@ export const dynamicRoutes = [
   },
   {
     path: '/system/role-auth',
-    component: Layout,
+    component: KbPortalLayout,
     hidden: true,
     permissions: ['system:role:edit'],
     children: [
@@ -122,7 +160,21 @@ export const dynamicRoutes = [
         path: 'user/:roleId(\\d+)',
         component: () => import('@/views/system/role/authUser'),
         name: 'AuthUser',
-        meta: { title: '分配用户', activeMenu: '/system/role' }
+        meta: { title: '分配用户', activeMenu: '/kb/more/role' }
+      }
+    ]
+  },
+  {
+    path: '/kb/more/role-auth',
+    component: KbPortalLayout,
+    hidden: true,
+    permissions: ['system:role:edit'],
+    children: [
+      {
+        path: 'user/:roleId(\\d+)',
+        component: () => import('@/views/system/role/authUser'),
+        name: 'KbAuthUser',
+        meta: { title: '分配用户', activeMenu: '/kb/more/role' }
       }
     ]
   },

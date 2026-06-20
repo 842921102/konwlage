@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.system.mapper.KbStorageConfigMapper">
+    <resultMap type="com.ruoyi.kb.system.domain.KbStorageConfig" id="KbStorageConfigResult">
+        <result property="id" column="id"/>
+        <result property="storageType" column="storage_type"/>
+        <result property="localPath" column="local_path"/>
+        <result property="minioEndpoint" column="minio_endpoint"/>
+        <result property="minioBucket" column="minio_bucket"/>
+        <result property="minioAccessKey" column="minio_access_key"/>
+        <result property="minioSecretKey" column="minio_secret_key"/>
+        <result property="maxFileSize" column="max_file_size"/>
+        <result property="allowFileTypes" column="allow_file_types"/>
+        <result property="status" column="status"/>
+        <result property="remark" column="remark"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <sql id="selectVo">select id, storage_type, local_path, minio_endpoint, minio_bucket, minio_access_key, minio_secret_key, max_file_size, allow_file_types, status, remark, create_by, create_time, update_by, update_time from kb_storage_config</sql>
+    <select id="selectKbStorageConfigById" resultMap="KbStorageConfigResult"><include refid="selectVo"/> where id = #{id}</select>
+    <select id="selectActiveKbStorageConfig" resultMap="KbStorageConfigResult"><include refid="selectVo"/> where status = '0' order by id asc limit 1</select>
+    <insert id="insertKbStorageConfig" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_storage_config (storage_type, local_path, minio_endpoint, minio_bucket, minio_access_key, minio_secret_key, max_file_size, allow_file_types, status, remark, create_by, create_time)
+        values (#{storageType}, #{localPath}, #{minioEndpoint}, #{minioBucket}, #{minioAccessKey}, #{minioSecretKey}, #{maxFileSize}, #{allowFileTypes}, #{status}, #{remark}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbStorageConfig">
+        update kb_storage_config
+        <set>
+            <if test="storageType != null">storage_type = #{storageType},</if>
+            <if test="localPath != null">local_path = #{localPath},</if>
+            <if test="minioEndpoint != null">minio_endpoint = #{minioEndpoint},</if>
+            <if test="minioBucket != null">minio_bucket = #{minioBucket},</if>
+            <if test="minioAccessKey != null">minio_access_key = #{minioAccessKey},</if>
+            <if test="minioSecretKey != null">minio_secret_key = #{minioSecretKey},</if>
+            <if test="maxFileSize != null">max_file_size = #{maxFileSize},</if>
+            <if test="allowFileTypes != null">allow_file_types = #{allowFileTypes},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+</mapper>

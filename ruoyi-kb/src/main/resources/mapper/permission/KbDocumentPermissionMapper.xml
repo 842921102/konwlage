@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.permission.mapper.KbDocumentPermissionMapper">
+    <resultMap type="com.ruoyi.kb.permission.domain.KbDocumentPermission" id="KbDocumentPermissionResult">
+        <result property="id" column="id"/>
+        <result property="documentId" column="document_id"/>
+        <result property="spaceId" column="space_id"/>
+        <result property="permissionType" column="permission_type"/>
+        <result property="targetId" column="target_id"/>
+        <result property="canView" column="can_view"/>
+        <result property="canDownload" column="can_download"/>
+        <result property="canAsk" column="can_ask"/>
+        <result property="canManage" column="can_manage"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <sql id="selectVo">
+        select id, document_id, space_id, permission_type, target_id, can_view, can_download, can_ask, can_manage,
+               create_by, create_time, update_by, update_time from kb_document_permission
+    </sql>
+    <select id="selectKbDocumentPermissionById" resultMap="KbDocumentPermissionResult">
+        <include refid="selectVo"/> where id = #{id}
+    </select>
+    <select id="selectKbDocumentPermissionList" resultMap="KbDocumentPermissionResult">
+        <include refid="selectVo"/><where>
+            <if test="documentId != null"> and document_id = #{documentId}</if>
+            <if test="spaceId != null"> and space_id = #{spaceId}</if>
+            <if test="permissionType != null and permissionType != ''"> and permission_type = #{permissionType}</if>
+        </where> order by id asc
+    </select>
+    <select id="selectByDocumentId" resultMap="KbDocumentPermissionResult">
+        <include refid="selectVo"/> where document_id = #{documentId} order by id asc
+    </select>
+    <insert id="insertKbDocumentPermission" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_document_permission (document_id, space_id, permission_type, target_id, can_view, can_download, can_ask, can_manage, create_by, create_time)
+        values (#{documentId}, #{spaceId}, #{permissionType}, #{targetId}, #{canView}, #{canDownload}, #{canAsk}, #{canManage}, #{createBy}, sysdate())
+    </insert>
+    <delete id="deleteKbDocumentPermissionById">delete from kb_document_permission where id = #{id}</delete>
+    <delete id="deleteByDocumentId">delete from kb_document_permission where document_id = #{documentId}</delete>
+</mapper>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.qa.mapper.KbChatSessionMapper">
+    <resultMap type="com.ruoyi.kb.qa.domain.KbChatSession" id="KbChatSessionResult">
+        <result property="id" column="id"/>
+        <result property="sessionTitle" column="session_title"/>
+        <result property="spaceId" column="space_id"/>
+        <result property="userId" column="user_id"/>
+        <result property="difyConversationId" column="dify_conversation_id"/>
+        <result property="messageCount" column="message_count"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+    <sql id="selectVo">select id, session_title, space_id, user_id, dify_conversation_id, message_count, status, create_by, create_time, update_by, update_time, del_flag from kb_chat_session</sql>
+    <select id="selectKbChatSessionById" resultMap="KbChatSessionResult"> <include refid="selectVo"/> where id = #{id} and del_flag = '0' </select>
+    <select id="selectKbChatSessionList" resultMap="KbChatSessionResult">
+        <include refid="selectVo"/><where> and del_flag = '0'
+            <if test="sessionTitle != null and sessionTitle != ''"> and session_title like concat('%', #{sessionTitle}, '%')</if>
+            <if test="spaceId != null"> and space_id = #{spaceId}</if>
+            <if test="userId != null"> and user_id = #{userId}</if>
+            <if test="difyConversationId != null and difyConversationId != ''"> and dify_conversation_id like concat('%', #{difyConversationId}, '%')</if>
+            <if test="messageCount != null"> and message_count = #{messageCount}</if>
+            <if test="status != null and status != ''"> and status like concat('%', #{status}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbChatSession" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_chat_session (session_title, space_id, user_id, dify_conversation_id, message_count, status, create_by, create_time) values (#{sessionTitle}, #{spaceId}, #{userId}, #{difyConversationId}, #{messageCount}, #{status}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbChatSession">
+        update kb_chat_session<set>            <if test="sessionTitle != null">session_title = #{sessionTitle}, </if>
+            <if test="spaceId != null">space_id = #{spaceId}, </if>
+            <if test="userId != null">user_id = #{userId}, </if>
+            <if test="difyConversationId != null">dify_conversation_id = #{difyConversationId}, </if>
+            <if test="messageCount != null">message_count = #{messageCount}, </if>
+            <if test="status != null">status = #{status}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbChatSessionById">update kb_chat_session set del_flag = '2' where id = #{id}</update>
+    <update id="deleteKbChatSessionByIds">update kb_chat_session set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

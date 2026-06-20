@@ -121,14 +121,14 @@
           position: absolute;
           inset: 0;
           background-color: var(--current-color-dark-bg, rgba(64, 158, 255, 0.2));
-          border-right: 3px solid var(--current-color, #409eff);
+          border-right: 3px solid var(--current-color, #2563eb);
           pointer-events: none;
           z-index: 1;
         }
       }
 
       .el-submenu.is-active > .el-submenu__title {
-        color: var(--current-color, #409eff) !important;
+        color: var(--current-color, #2563eb) !important;
       }
 
       .el-menu-item:not(.is-active),
@@ -163,7 +163,7 @@
       }
 
       .el-menu-item.is-active {
-        color: var(--current-color, #409eff) !important;
+        color: var(--current-color, #2563eb) !important;
         position: relative;
 
         &::before {
@@ -171,14 +171,14 @@
           position: absolute;
           inset: 0;
           background-color: var(--current-color-light, #ecf5ff);
-          border-right: 3px solid var(--current-color, #409eff);
+          border-right: 3px solid var(--current-color, #2563eb);
           pointer-events: none;
           z-index: 1;
         }
       }
 
       .el-submenu.is-active > .el-submenu__title {
-        color: var(--current-color, #409eff) !important;
+        color: var(--current-color, #2563eb) !important;
       }
 
       .el-menu-item:not(.is-active):hover,

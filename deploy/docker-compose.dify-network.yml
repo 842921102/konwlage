@@ -1,0 +1,24 @@
+# 可选：将 Dify 与本系统接入同一 Docker 网络（内网互通）
+#
+# 用法：
+#   1. 先启动 KnowLage：docker compose -f docker-compose.yml up -d
+#   2. 在 Dify 官方 docker 目录的 .env 中，将 API 服务加入 knowl-net 网络，或执行：
+#      docker network connect knowl-net dify-api
+#   3. 在「AI 引擎配置」中填写内网地址，例如：http://dify-api:5001/v1
+#
+# 注意：前端用户浏览器不得访问 Dify；仅 knowl-backend 容器通过内网调用。
+
+networks:
+  knowl-net:
+    name: knowl-net
+    driver: bridge
+
+services:
+  mysql:
+    networks: [knowl-net]
+  redis:
+    networks: [knowl-net]
+  knowl-backend:
+    networks: [knowl-net]
+  knowl-frontend:
+    networks: [knowl-net]

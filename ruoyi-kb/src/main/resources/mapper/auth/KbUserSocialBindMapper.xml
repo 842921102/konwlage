@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.auth.mapper.KbUserSocialBindMapper">
+    <resultMap type="com.ruoyi.kb.auth.domain.KbUserSocialBind" id="BindResult">
+        <result property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="provider" column="provider"/>
+        <result property="openId" column="open_id"/>
+        <result property="unionId" column="union_id"/>
+        <result property="externalUserId" column="external_user_id"/>
+        <result property="externalUnionId" column="external_union_id"/>
+        <result property="nickname" column="nickname"/>
+        <result property="avatar" column="avatar"/>
+        <result property="mobile" column="mobile"/>
+        <result property="email" column="email"/>
+        <result property="bindStatus" column="bind_status"/>
+        <result property="lastLoginTime" column="last_login_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <sql id="selectVo">
+        select id, user_id, provider, open_id, union_id, external_user_id, external_union_id,
+               nickname, avatar, mobile, email, bind_status, last_login_time,
+               create_by, create_time, update_by, update_time from kb_user_social_bind
+    </sql>
+    <select id="selectById" resultMap="BindResult"><include refid="selectVo"/> where id = #{id}</select>
+    <select id="selectByProviderAndOpenId" resultMap="BindResult">
+        <include refid="selectVo"/> where provider = #{provider} and open_id = #{openId} and bind_status = 'bound' limit 1
+    </select>
+    <select id="selectByUserId" resultMap="BindResult">
+        <include refid="selectVo"/> where user_id = #{userId} and bind_status = 'bound' order by id desc
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_user_social_bind (user_id, provider, open_id, union_id, external_user_id, external_union_id,
+            nickname, avatar, mobile, email, bind_status, last_login_time, create_by, create_time)
+        values (#{userId}, #{provider}, #{openId}, #{unionId}, #{externalUserId}, #{externalUnionId},
+            #{nickname}, #{avatar}, #{mobile}, #{email}, #{bindStatus}, #{lastLoginTime}, #{createBy}, sysdate())
+    </insert>
+    <update id="update">
+        update kb_user_social_bind
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="bindStatus != null">bind_status = #{bindStatus},</if>
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="mobile != null">mobile = #{mobile},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="lastLoginTime != null">last_login_time = #{lastLoginTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+    <delete id="deleteById">delete from kb_user_social_bind where id = #{id}</delete>
+</mapper>

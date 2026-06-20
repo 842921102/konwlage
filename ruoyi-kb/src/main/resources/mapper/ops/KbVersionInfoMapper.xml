@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.ops.mapper.KbVersionInfoMapper">
+    <resultMap type="com.ruoyi.kb.ops.domain.KbVersionInfo" id="KbVersionInfoResult">
+        <result property="id" column="id"/>
+        <result property="productName" column="product_name"/>
+        <result property="currentVersion" column="current_version"/>
+        <result property="buildNo" column="build_no"/>
+        <result property="releaseDate" column="release_date"/>
+        <result property="deploymentType" column="deployment_type"/>
+        <result property="javaVersion" column="java_version"/>
+        <result property="dbVersion" column="db_version"/>
+        <result property="difyVersion" column="dify_version"/>
+        <result property="remark" column="remark"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <sql id="selectVo">select id, product_name, current_version, build_no, release_date, deployment_type, java_version, db_version, dify_version, remark, create_time, update_time from kb_version_info</sql>
+    <select id="selectKbVersionInfoById" resultMap="KbVersionInfoResult"><include refid="selectVo"/> where id = #{id}</select>
+    <select id="selectCurrentKbVersionInfo" resultMap="KbVersionInfoResult"><include refid="selectVo"/> order by id asc limit 1</select>
+    <select id="selectKbVersionInfoList" resultMap="KbVersionInfoResult"><include refid="selectVo"/> order by id desc</select>
+    <insert id="insertKbVersionInfo" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_version_info (product_name, current_version, build_no, release_date, deployment_type, java_version, db_version, dify_version, remark, create_time)
+        values (#{productName}, #{currentVersion}, #{buildNo}, #{releaseDate}, #{deploymentType}, #{javaVersion}, #{dbVersion}, #{difyVersion}, #{remark}, sysdate())
+    </insert>
+    <update id="updateKbVersionInfo">
+        update kb_version_info
+        <set>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="currentVersion != null">current_version = #{currentVersion},</if>
+            <if test="buildNo != null">build_no = #{buildNo},</if>
+            <if test="releaseDate != null">release_date = #{releaseDate},</if>
+            <if test="deploymentType != null">deployment_type = #{deploymentType},</if>
+            <if test="javaVersion != null">java_version = #{javaVersion},</if>
+            <if test="dbVersion != null">db_version = #{dbVersion},</if>
+            <if test="difyVersion != null">dify_version = #{difyVersion},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = sysdate()
+        </set>
+        where id = #{id}
+    </update>
+</mapper>

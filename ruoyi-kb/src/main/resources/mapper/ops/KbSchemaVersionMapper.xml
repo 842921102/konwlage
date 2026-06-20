@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.ops.mapper.KbSchemaVersionMapper">
+    <resultMap type="com.ruoyi.kb.ops.domain.KbSchemaVersion" id="KbSchemaVersionResult">
+        <result property="id" column="id"/>
+        <result property="versionNo" column="version_no"/>
+        <result property="scriptName" column="script_name"/>
+        <result property="executeStatus" column="execute_status"/>
+        <result property="executeTime" column="execute_time"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+    <sql id="selectVo">select id, version_no, script_name, execute_status, execute_time, error_message, remark from kb_schema_version</sql>
+    <select id="selectByScriptName" resultMap="KbSchemaVersionResult"><include refid="selectVo"/> where script_name = #{scriptName} limit 1</select>
+    <select id="selectKbSchemaVersionList" resultMap="KbSchemaVersionResult"><include refid="selectVo"/> order by id desc</select>
+    <insert id="insertKbSchemaVersion" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_schema_version (version_no, script_name, execute_status, execute_time, error_message, remark)
+        values (#{versionNo}, #{scriptName}, #{executeStatus}, #{executeTime}, #{errorMessage}, #{remark})
+    </insert>
+</mapper>

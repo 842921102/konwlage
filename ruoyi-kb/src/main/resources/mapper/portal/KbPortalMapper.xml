@@ -1,0 +1,635 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.ruoyi.kb.portal.mapper.KbPortalMapper">
+
+    <select id="countDocuments" resultType="Long">
+
+        select count(*) from kb_document where del_flag = '0'
+
+    </select>
+
+    <select id="countPublishedDocuments" resultType="Long">
+
+        select count(*) from kb_document where del_flag = '0' and publish_status = 'published'
+
+    </select>
+
+    <select id="countSpaces" resultType="Long">
+
+        select count(*) from kb_space where del_flag = '0' and status = '0'
+
+    </select>
+
+    <select id="countChatMessages" resultType="Long">
+
+        select count(*) from kb_chat_message
+
+    </select>
+
+    <select id="countTodayChatMessages" resultType="Long">
+
+        select count(*) from kb_chat_message where date(create_time) = curdate()
+
+    </select>
+
+    <select id="countIssuesByStatus" resultType="Long">
+
+        select count(*) from kb_issue where del_flag = '0' and status = #{status}
+
+    </select>
+
+    <select id="countHitKnowledgeMessages" resultType="Long">
+
+        select count(*) from kb_chat_message where hit_knowledge = '1'
+
+    </select>
+
+    <select id="countFeedbackUseful" resultType="Long">
+
+        select count(*) from kb_chat_message where feedback_status = 'useful'
+
+    </select>
+
+    <select id="countFeedbackTotal" resultType="Long">
+
+        select count(*) from kb_chat_message where feedback_status is not null and feedback_status != 'none'
+
+    </select>
+
+    <select id="countPublishedBySpaceId" resultType="Long">
+
+        select count(*) from kb_document where del_flag = '0' and publish_status = 'published' and space_id = #{spaceId}
+
+    </select>
+
+    <select id="selectRecentDocuments" resultType="java.util.HashMap">
+
+        select d.id, d.doc_name as docName, d.space_id as spaceId, s.space_name as spaceName,
+
+               d.doc_type as docType, d.publish_status as publishStatus,
+
+               date_format(coalesce(d.update_time, d.create_time), '%Y-%m-%d %H:%i') as updateTime
+
+        from kb_document d
+
+        left join kb_space s on d.space_id = s.id
+
+        where d.del_flag = '0' and d.publish_status = 'published'
+
+        order by coalesce(d.update_time, d.create_time) desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="selectRecentDocumentsBySpaces" resultType="java.util.HashMap">
+
+        select d.id, d.doc_name as docName, d.space_id as spaceId, s.space_name as spaceName,
+
+               d.doc_type as docType, d.publish_status as publishStatus,
+
+               date_format(coalesce(d.update_time, d.create_time), '%Y-%m-%d %H:%i') as updateTime
+
+        from kb_document d
+
+        left join kb_space s on d.space_id = s.id
+
+        where d.del_flag = '0' and d.publish_status = 'published'
+
+        <if test="spaceIds != null and spaceIds.size() > 0">
+
+            and d.space_id in
+
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+
+        </if>
+
+        order by coalesce(d.update_time, d.create_time) desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="searchDocuments" resultType="java.util.HashMap">
+
+        select d.id, d.doc_name as title, d.doc_name as docName, d.space_id as spaceId,
+
+               s.space_name as spaceName, d.doc_type as docType, d.file_url as fileUrl,
+
+               d.publish_status as publishStatus, d.tags, d.remark,
+
+               date_format(d.create_time, '%Y-%m-%d %H:%i') as publishTime,
+
+               date_format(coalesce(d.update_time, d.create_time), '%Y-%m-%d %H:%i') as updateTime,
+
+               'document' as resultType
+
+        from kb_document d
+
+        left join kb_space s on d.space_id = s.id
+
+        where d.del_flag = '0' and d.publish_status = 'published'
+
+        <if test="spaceId != null"> and d.space_id = #{spaceId}</if>
+
+        <if test="keyword != null and keyword != ''">
+
+            and (d.doc_name like concat('%', #{keyword}, '%')
+
+              or d.tags like concat('%', #{keyword}, '%')
+
+              or d.remark like concat('%', #{keyword}, '%'))
+
+        </if>
+
+        order by d.update_time desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="searchFaq" resultType="java.util.HashMap">
+
+        select f.id, f.question as title, f.question, f.answer,
+
+               left(f.answer, 120) as answerSummary,
+
+               f.space_id as spaceId, s.space_name as spaceName, 'faq' as resultType
+
+        from kb_faq f
+
+        left join kb_space s on f.space_id = s.id
+
+        where f.del_flag = '0' and f.status = '0'
+
+        <if test="spaceId != null"> and f.space_id = #{spaceId}</if>
+
+        <if test="keyword != null and keyword != ''">
+
+            and (f.question like concat('%', #{keyword}, '%') or f.answer like concat('%', #{keyword}, '%'))
+
+        </if>
+
+        order by f.sort_order asc, f.id desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="searchChatHistory" resultType="java.util.HashMap">
+
+        select m.id, m.question_content as title, m.question_content as question,
+
+               left(m.answer_content, 120) as answerSummary, m.answer_content as answer,
+
+               m.session_id as sessionId, m.space_id as spaceId, s.space_name as spaceName,
+
+               m.has_reference as hasReference,
+
+               (select count(*) from kb_chat_reference r where r.message_id = m.id) as refCount,
+
+               date_format(m.create_time, '%Y-%m-%d %H:%i') as createTime, 'chat' as resultType
+
+        from kb_chat_message m
+
+        left join kb_space s on m.space_id = s.id
+
+        where 1=1
+
+        <if test="userId != null"> and m.user_id = #{userId}</if>
+
+        <if test="spaceId != null"> and m.space_id = #{spaceId}</if>
+
+        <if test="keyword != null and keyword != ''">
+
+            and (m.question_content like concat('%', #{keyword}, '%') or m.answer_content like concat('%', #{keyword}, '%'))
+
+        </if>
+
+        order by m.create_time desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="selectHotQuestions" resultType="java.util.HashMap">
+
+        select question_content as question, count(*) as askCount
+
+        from kb_chat_message
+
+        where question_content is not null and question_content != ''
+
+        group by question_content
+
+        order by askCount desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="selectHotDocuments" resultType="java.util.HashMap">
+
+        select r.document_id as documentId, r.document_name as docName, count(*) as refCount
+
+        from kb_chat_reference r
+
+        group by r.document_id, r.document_name
+
+        order by refCount desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="selectFaqSuggestions" resultType="java.util.HashMap">
+
+        select question from kb_faq where del_flag = '0' and status = '0' order by sort_order asc, id desc limit #{limit}
+
+    </select>
+
+    <select id="selectFaqSuggestionsBySpaces" resultType="java.util.HashMap">
+
+        select f.id as faqId, f.question, f.space_id as spaceId, s.space_name as spaceName, f.sort_order as sortOrder
+
+        from kb_faq f
+
+        left join kb_space s on f.space_id = s.id
+
+        where f.del_flag = '0' and f.status = '0'
+
+        <if test="spaceIds != null and spaceIds.size() > 0">
+
+            and f.space_id in
+
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+
+        </if>
+
+        order by f.sort_order asc, f.id desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="selectHotQuestionsBySpaces" resultType="java.util.HashMap">
+
+        select m.question_content as question, m.space_id as spaceId, s.space_name as spaceName,
+
+               count(*) as askCount, max(m.create_time) as lastAskTime
+
+        from kb_chat_message m
+
+        left join kb_space s on m.space_id = s.id
+
+        where m.question_content is not null and trim(m.question_content) != ''
+
+          and m.create_time >= date_sub(now(), interval 90 day)
+
+        <if test="spaceIds != null and spaceIds.size() > 0">
+
+            and m.space_id in
+
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+
+        </if>
+
+        group by m.question_content, m.space_id, s.space_name
+
+        order by askCount desc, lastAskTime desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="selectUserRecentQuestions" resultType="java.util.HashMap">
+
+        select m.question_content as question, m.space_id as spaceId, s.space_name as spaceName,
+
+               max(m.create_time) as lastAskTime
+
+        from kb_chat_message m
+
+        left join kb_space s on m.space_id = s.id
+
+        where m.user_id = #{userId}
+
+          and m.question_content is not null and trim(m.question_content) != ''
+
+          and m.create_time >= date_sub(now(), interval 60 day)
+
+        <if test="spaceIds != null and spaceIds.size() > 0">
+
+            and m.space_id in
+
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+
+        </if>
+
+        group by m.question_content, m.space_id, s.space_name
+
+        order by lastAskTime desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="selectUsefulQuestionsBySpaces" resultType="java.util.HashMap">
+
+        select m.question_content as question, m.space_id as spaceId, s.space_name as spaceName,
+
+               count(*) as usefulCount
+
+        from kb_chat_message m
+
+        left join kb_space s on m.space_id = s.id
+
+        where m.feedback_status = 'useful'
+
+          and m.question_content is not null and trim(m.question_content) != ''
+
+        <if test="spaceIds != null and spaceIds.size() > 0">
+
+            and m.space_id in
+
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+
+        </if>
+
+        group by m.question_content, m.space_id, s.space_name
+
+        order by usefulCount desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="selectHotDocumentQuestions" resultType="java.util.HashMap">
+
+        select d.doc_name as docName, d.space_id as spaceId, s.space_name as spaceName,
+
+               count(*) as refCount
+
+        from kb_chat_reference r
+
+        inner join kb_document d on r.document_id = d.id and d.del_flag = '0' and d.publish_status = 'published'
+
+        left join kb_space s on d.space_id = s.id
+
+        where d.doc_name is not null and trim(d.doc_name) != ''
+
+        <if test="spaceIds != null and spaceIds.size() > 0">
+
+            and d.space_id in
+
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+
+        </if>
+
+        group by d.id, d.doc_name, d.space_id, s.space_name
+
+        order by refCount desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="selectKnowledgeGaps" resultType="java.util.HashMap">
+
+        select t.question, t.sourceType, t.occurrenceCount, t.spaceId, t.spaceName, t.lastTime, t.handled
+
+        from (
+
+            select m.question_content as question, 'no_reference' as sourceType,
+
+                   count(*) as occurrenceCount, m.space_id as spaceId, s.space_name as spaceName,
+
+                   max(m.create_time) as lastTime, '0' as handled
+
+            from kb_chat_message m
+
+            left join kb_space s on m.space_id = s.id
+
+            where m.has_reference = '0'
+
+            group by m.question_content, m.space_id, s.space_name
+
+            union all
+
+            select i.issue_content as question, i.source_type as sourceType,
+
+                   1 as occurrenceCount, i.space_id as spaceId, s.space_name as spaceName,
+
+                   i.create_time as lastTime,
+
+                   case when i.status in ('resolved','closed') then '1' else '0' end as handled
+
+            from kb_issue i
+
+            left join kb_space s on i.space_id = s.id
+
+            where i.del_flag = '0' and i.source_type in ('search_no_result','feedback')
+
+              and i.status = 'pending'
+
+        ) t
+
+        order by t.lastTime desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="selectSpaceUsage" resultType="java.util.HashMap">
+
+        select s.id as spaceId, s.space_name as spaceName,
+
+               (select count(*) from kb_document d where d.space_id = s.id and d.del_flag = '0') as docCount,
+
+               (select count(*) from kb_chat_message m where m.space_id = s.id) as questionCount
+
+        from kb_space s
+
+        where s.del_flag = '0' and s.status = '0'
+
+        order by questionCount desc
+
+        limit #{limit}
+
+    </select>
+
+    <select id="countDocumentsBySpaces" resultType="Long">
+        select count(*) from kb_document where del_flag = '0'
+        <if test="spaceIds != null and spaceIds.size() > 0">
+            and space_id in
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+        </if>
+        <if test="spaceIds != null and spaceIds.size() == 0">
+            and 1 = 0
+        </if>
+    </select>
+
+    <select id="countPublishedDocumentsBySpaces" resultType="Long">
+        select count(*) from kb_document where del_flag = '0' and publish_status = 'published'
+        <if test="spaceIds != null and spaceIds.size() > 0">
+            and space_id in
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+        </if>
+        <if test="spaceIds != null and spaceIds.size() == 0">
+            and 1 = 0
+        </if>
+    </select>
+
+    <select id="countChatMessagesBySpaces" resultType="Long">
+        select count(*) from kb_chat_message
+        <where>
+            <if test="spaceIds != null and spaceIds.size() > 0">
+                and space_id in
+                <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+            </if>
+            <if test="spaceIds != null and spaceIds.size() == 0">
+                and 1 = 0
+            </if>
+        </where>
+    </select>
+
+    <select id="countTodayChatMessagesBySpaces" resultType="Long">
+        select count(*) from kb_chat_message where date(create_time) = curdate()
+        <if test="spaceIds != null and spaceIds.size() > 0">
+            and space_id in
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+        </if>
+        <if test="spaceIds != null and spaceIds.size() == 0">
+            and 1 = 0
+        </if>
+    </select>
+
+    <select id="countIssuesByStatusAndSpaces" resultType="Long">
+        select count(*) from kb_issue where del_flag = '0' and status = #{status}
+        <if test="spaceIds != null and spaceIds.size() > 0">
+            and (space_id in
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+            or owner_user_id = #{userId})
+        </if>
+        <if test="spaceIds != null and spaceIds.size() == 0">
+            and owner_user_id = #{userId}
+        </if>
+    </select>
+
+    <select id="countHitKnowledgeMessagesBySpaces" resultType="Long">
+        select count(*) from kb_chat_message where hit_knowledge = '1'
+        <if test="spaceIds != null and spaceIds.size() > 0">
+            and space_id in
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+        </if>
+        <if test="spaceIds != null and spaceIds.size() == 0">
+            and 1 = 0
+        </if>
+    </select>
+
+    <select id="countFeedbackUsefulBySpaces" resultType="Long">
+        select count(*) from kb_chat_message where feedback_status = 'useful'
+        <if test="spaceIds != null and spaceIds.size() > 0">
+            and space_id in
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+        </if>
+        <if test="spaceIds != null and spaceIds.size() == 0">
+            and 1 = 0
+        </if>
+    </select>
+
+    <select id="countFeedbackTotalBySpaces" resultType="Long">
+        select count(*) from kb_chat_message where feedback_status is not null and feedback_status != 'none'
+        <if test="spaceIds != null and spaceIds.size() > 0">
+            and space_id in
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+        </if>
+        <if test="spaceIds != null and spaceIds.size() == 0">
+            and 1 = 0
+        </if>
+    </select>
+
+    <select id="selectKnowledgeGapsBySpaces" resultType="java.util.HashMap">
+        select t.question, t.sourceType, t.occurrenceCount, t.spaceId, t.spaceName, t.lastTime, t.handled
+        from (
+            select m.question_content as question, 'no_reference' as sourceType,
+                   count(*) as occurrenceCount, m.space_id as spaceId, s.space_name as spaceName,
+                   max(m.create_time) as lastTime, '0' as handled
+            from kb_chat_message m
+            left join kb_space s on m.space_id = s.id
+            where m.has_reference = '0'
+            <if test="spaceIds != null and spaceIds.size() > 0">
+                and m.space_id in
+                <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+            </if>
+            <if test="spaceIds != null and spaceIds.size() == 0">
+                and 1 = 0
+            </if>
+            group by m.question_content, m.space_id, s.space_name
+            union all
+            select i.issue_content as question, i.source_type as sourceType,
+                   1 as occurrenceCount, i.space_id as spaceId, s.space_name as spaceName,
+                   i.create_time as lastTime,
+                   case when i.status in ('resolved','closed') then '1' else '0' end as handled
+            from kb_issue i
+            left join kb_space s on i.space_id = s.id
+            where i.del_flag = '0' and i.source_type in ('search_no_result','feedback')
+              and i.status = 'pending'
+            <if test="spaceIds != null and spaceIds.size() > 0">
+                and (i.space_id in
+                <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+                or i.owner_user_id = #{userId})
+            </if>
+            <if test="spaceIds != null and spaceIds.size() == 0">
+                and i.owner_user_id = #{userId}
+            </if>
+        ) t
+        order by t.lastTime desc
+        limit #{limit}
+    </select>
+
+    <select id="selectSpaceUsageBySpaces" resultType="java.util.HashMap">
+        select s.id as spaceId, s.space_name as spaceName,
+               (select count(*) from kb_document d where d.space_id = s.id and d.del_flag = '0') as docCount,
+               (select count(*) from kb_chat_message m where m.space_id = s.id) as questionCount
+        from kb_space s
+        where s.del_flag = '0' and s.status = '0'
+        <if test="spaceIds != null and spaceIds.size() > 0">
+            and s.id in
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+        </if>
+        <if test="spaceIds != null and spaceIds.size() == 0">
+            and 1 = 0
+        </if>
+        order by questionCount desc
+        limit #{limit}
+    </select>
+
+    <select id="selectSpacesWithDocCount" resultType="java.util.HashMap">
+
+        select s.id, s.space_name as spaceName, s.space_code as spaceCode, s.space_desc as spaceDesc,
+
+               s.visible_scope as visibleScope, s.sync_status as syncStatus,
+
+               (select count(*) from kb_document d where d.space_id = s.id and d.del_flag = '0' and d.publish_status = 'published') as docCount
+
+        from kb_space s
+
+        where s.del_flag = '0' and s.status = '0'
+
+        <if test="spaceIds != null and spaceIds.size() > 0">
+
+            and s.id in
+
+            <foreach item="sid" collection="spaceIds" open="(" separator="," close=")">#{sid}</foreach>
+
+        </if>
+
+        order by s.sort_order asc, s.id asc
+
+    </select>
+
+</mapper>
+

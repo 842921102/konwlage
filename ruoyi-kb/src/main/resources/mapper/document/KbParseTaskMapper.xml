@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.document.mapper.KbParseTaskMapper">
+    <resultMap type="com.ruoyi.kb.document.domain.KbParseTask" id="KbParseTaskResult">
+        <result property="id" column="id"/>
+        <result property="documentId" column="document_id"/>
+        <result property="spaceId" column="space_id"/>
+        <result property="taskStatus" column="task_status"/>
+        <result property="progress" column="progress"/>
+        <result property="difyTaskId" column="dify_task_id"/>
+        <result property="failReason" column="fail_reason"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <sql id="selectVo">select id, document_id, space_id, task_status, progress, dify_task_id, fail_reason, create_by, create_time, update_by, update_time from kb_parse_task</sql>
+    <select id="selectKbParseTaskById" resultMap="KbParseTaskResult"> <include refid="selectVo"/> where id = #{id} </select>
+    <select id="selectKbParseTaskList" resultMap="KbParseTaskResult">
+        <include refid="selectVo"/><where>
+            <if test="documentId != null"> and document_id = #{documentId}</if>
+            <if test="spaceId != null"> and space_id = #{spaceId}</if>
+            <if test="taskStatus != null and taskStatus != ''"> and task_status like concat('%', #{taskStatus}, '%')</if>
+            <if test="progress != null"> and progress = #{progress}</if>
+            <if test="difyTaskId != null and difyTaskId != ''"> and dify_task_id like concat('%', #{difyTaskId}, '%')</if>
+            <if test="failReason != null and failReason != ''"> and fail_reason like concat('%', #{failReason}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbParseTask" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_parse_task (document_id, space_id, task_status, progress, dify_task_id, fail_reason, create_by, create_time) values (#{documentId}, #{spaceId}, #{taskStatus}, #{progress}, #{difyTaskId}, #{failReason}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbParseTask">
+        update kb_parse_task<set>            <if test="documentId != null">document_id = #{documentId}, </if>
+            <if test="spaceId != null">space_id = #{spaceId}, </if>
+            <if test="taskStatus != null">task_status = #{taskStatus}, </if>
+            <if test="progress != null">progress = #{progress}, </if>
+            <if test="difyTaskId != null">dify_task_id = #{difyTaskId}, </if>
+            <if test="failReason != null">fail_reason = #{failReason}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbParseTaskById">delete from kb_parse_task where id = #{id}</update>
+    <update id="deleteKbParseTaskByIds">delete from kb_parse_task where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

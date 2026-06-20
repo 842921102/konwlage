@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.ops.mapper.KbBackupRecordMapper">
+    <resultMap type="com.ruoyi.kb.ops.domain.KbBackupRecord" id="KbBackupRecordResult">
+        <result property="id" column="id"/>
+        <result property="backupName" column="backup_name"/>
+        <result property="backupType" column="backup_type"/>
+        <result property="backupScope" column="backup_scope"/>
+        <result property="fileUrl" column="file_url"/>
+        <result property="backupStatus" column="backup_status"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="failReason" column="fail_reason"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    <sql id="selectVo">select id, backup_name, backup_type, backup_scope, file_url, backup_status, file_size, fail_reason, create_by, create_time from kb_backup_record</sql>
+    <select id="selectKbBackupRecordById" resultMap="KbBackupRecordResult"> <include refid="selectVo"/> where id = #{id} </select>
+    <select id="selectKbBackupRecordList" resultMap="KbBackupRecordResult">
+        <include refid="selectVo"/><where>
+            <if test="backupName != null and backupName != ''"> and backup_name like concat('%', #{backupName}, '%')</if>
+            <if test="backupType != null and backupType != ''"> and backup_type like concat('%', #{backupType}, '%')</if>
+            <if test="backupScope != null and backupScope != ''"> and backup_scope like concat('%', #{backupScope}, '%')</if>
+            <if test="fileUrl != null and fileUrl != ''"> and file_url like concat('%', #{fileUrl}, '%')</if>
+            <if test="backupStatus != null and backupStatus != ''"> and backup_status like concat('%', #{backupStatus}, '%')</if>
+            <if test="fileSize != null"> and file_size = #{fileSize}</if>
+            <if test="failReason != null and failReason != ''"> and fail_reason like concat('%', #{failReason}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbBackupRecord" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_backup_record (backup_name, backup_type, backup_scope, file_url, backup_status, file_size, fail_reason, create_by, create_time) values (#{backupName}, #{backupType}, #{backupScope}, #{fileUrl}, #{backupStatus}, #{fileSize}, #{failReason}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbBackupRecord">
+        update kb_backup_record<set>            <if test="backupName != null">backup_name = #{backupName}, </if>
+            <if test="backupType != null">backup_type = #{backupType}, </if>
+            <if test="backupScope != null">backup_scope = #{backupScope}, </if>
+            <if test="fileUrl != null">file_url = #{fileUrl}, </if>
+            <if test="backupStatus != null">backup_status = #{backupStatus}, </if>
+            <if test="fileSize != null">file_size = #{fileSize}, </if>
+            <if test="failReason != null">fail_reason = #{failReason}, </if>
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbBackupRecordById">delete from kb_backup_record where id = #{id}</update>
+    <update id="deleteKbBackupRecordByIds">delete from kb_backup_record where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

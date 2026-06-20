@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.audit.mapper.KbAuditLogMapper">
+    <resultMap type="com.ruoyi.kb.audit.domain.KbAuditLog" id="KbAuditLogResult">
+        <result property="id" column="id"/>
+        <result property="logType" column="log_type"/>
+        <result property="businessId" column="business_id"/>
+        <result property="businessName" column="business_name"/>
+        <result property="userId" column="user_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="operation" column="operation"/>
+        <result property="ipaddr" column="ipaddr"/>
+        <result property="userAgent" column="user_agent"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <sql id="selectVo">select id, log_type, business_id, business_name, user_id, user_name, dept_id, operation, ipaddr, user_agent, create_by, create_time, update_by, update_time from kb_audit_log</sql>
+    <select id="selectKbAuditLogById" resultMap="KbAuditLogResult"> <include refid="selectVo"/> where id = #{id} </select>
+    <select id="selectKbAuditLogList" resultMap="KbAuditLogResult">
+        <include refid="selectVo"/><where>
+            <if test="logType != null and logType != ''"> and log_type like concat('%', #{logType}, '%')</if>
+            <if test="businessId != null"> and business_id = #{businessId}</if>
+            <if test="businessName != null and businessName != ''"> and business_name like concat('%', #{businessName}, '%')</if>
+            <if test="userId != null"> and user_id = #{userId}</if>
+            <if test="userName != null and userName != ''"> and user_name like concat('%', #{userName}, '%')</if>
+            <if test="deptId != null"> and dept_id = #{deptId}</if>
+            <if test="operation != null and operation != ''"> and operation like concat('%', #{operation}, '%')</if>
+            <if test="ipaddr != null and ipaddr != ''"> and ipaddr like concat('%', #{ipaddr}, '%')</if>
+            <if test="userAgent != null and userAgent != ''"> and user_agent like concat('%', #{userAgent}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbAuditLog" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_audit_log (log_type, business_id, business_name, user_id, user_name, dept_id, operation, ipaddr, user_agent, create_by, create_time) values (#{logType}, #{businessId}, #{businessName}, #{userId}, #{userName}, #{deptId}, #{operation}, #{ipaddr}, #{userAgent}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbAuditLog">
+        update kb_audit_log<set>            <if test="logType != null">log_type = #{logType}, </if>
+            <if test="businessId != null">business_id = #{businessId}, </if>
+            <if test="businessName != null">business_name = #{businessName}, </if>
+            <if test="userId != null">user_id = #{userId}, </if>
+            <if test="userName != null">user_name = #{userName}, </if>
+            <if test="deptId != null">dept_id = #{deptId}, </if>
+            <if test="operation != null">operation = #{operation}, </if>
+            <if test="ipaddr != null">ipaddr = #{ipaddr}, </if>
+            <if test="userAgent != null">user_agent = #{userAgent}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbAuditLogById">delete from kb_audit_log where id = #{id}</update>
+    <update id="deleteKbAuditLogByIds">delete from kb_audit_log where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>

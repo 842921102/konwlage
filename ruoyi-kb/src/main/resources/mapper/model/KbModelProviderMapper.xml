@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.kb.model.mapper.KbModelProviderMapper">
+    <resultMap type="com.ruoyi.kb.model.domain.KbModelProvider" id="KbModelProviderResult">
+        <result property="id" column="id"/>
+        <result property="providerName" column="provider_name"/>
+        <result property="providerCode" column="provider_code"/>
+        <result property="providerType" column="provider_type"/>
+        <result property="apiBaseUrl" column="api_base_url"/>
+        <result property="apiKey" column="api_key"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+        <result property="delFlag" column="del_flag"/>
+    </resultMap>
+    <sql id="selectVo">select id, provider_name, provider_code, provider_type, api_base_url, api_key, status, create_by, create_time, update_by, update_time, remark, del_flag from kb_model_provider</sql>
+    <select id="selectKbModelProviderById" resultMap="KbModelProviderResult"> <include refid="selectVo"/> where id = #{id} and del_flag = '0' </select>
+    <select id="selectKbModelProviderList" resultMap="KbModelProviderResult">
+        <include refid="selectVo"/><where> and del_flag = '0'
+            <if test="providerName != null and providerName != ''"> and provider_name like concat('%', #{providerName}, '%')</if>
+            <if test="providerCode != null and providerCode != ''"> and provider_code like concat('%', #{providerCode}, '%')</if>
+            <if test="providerType != null and providerType != ''"> and provider_type like concat('%', #{providerType}, '%')</if>
+            <if test="apiBaseUrl != null and apiBaseUrl != ''"> and api_base_url like concat('%', #{apiBaseUrl}, '%')</if>
+            <if test="apiKey != null and apiKey != ''"> and api_key like concat('%', #{apiKey}, '%')</if>
+            <if test="status != null and status != ''"> and status like concat('%', #{status}, '%')</if></where> order by id desc
+    </select>
+    <insert id="insertKbModelProvider" useGeneratedKeys="true" keyProperty="id">
+        insert into kb_model_provider (provider_name, provider_code, provider_type, api_base_url, api_key, status, create_by, create_time) values (#{providerName}, #{providerCode}, #{providerType}, #{apiBaseUrl}, #{apiKey}, #{status}, #{createBy}, sysdate())
+    </insert>
+    <update id="updateKbModelProvider">
+        update kb_model_provider<set>            <if test="providerName != null">provider_name = #{providerName}, </if>
+            <if test="providerCode != null">provider_code = #{providerCode}, </if>
+            <if test="providerType != null">provider_type = #{providerType}, </if>
+            <if test="apiBaseUrl != null">api_base_url = #{apiBaseUrl}, </if>
+            <if test="apiKey != null">api_key = #{apiKey}, </if>
+            <if test="status != null">status = #{status}, </if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            update_time = sysdate()
+        </set> where id = #{id}
+    </update>
+    <update id="deleteKbModelProviderById">update kb_model_provider set del_flag = '2' where id = #{id}</update>
+    <update id="deleteKbModelProviderByIds">update kb_model_provider set del_flag = '2' where id in
+        <foreach item="id" collection="array" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+</mapper>
