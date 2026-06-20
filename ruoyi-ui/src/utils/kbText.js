@@ -63,3 +63,80 @@ export function sourceTypeLabel(sourceType) {
   }
   return map[sourceType] || '推荐'
 }
+
+export function feedbackTypeLabel(feedbackType) {
+  const map = {
+    useful: '有帮助',
+    'not-solved': '没解决',
+    wrong: '不准确',
+    outdated: '资料过期',
+    suggest: '建议补充'
+  }
+  return map[feedbackType] || feedbackType || '用户反馈'
+}
+
+export function issueSourceLabel(sourceType) {
+  const map = {
+    feedback: 'AI 问答反馈',
+    chat: 'AI 问答反馈',
+    search_no_result: '搜索无结果',
+    search: '搜索无结果',
+    document: '文档反馈',
+    user_submit: '用户提交',
+    manual: '用户提交',
+    admin_create: '管理员录入',
+    expire: '资料过期'
+  }
+  return map[sourceType] || sourceType || '其他来源'
+}
+
+export function issuePriorityLabel(priority) {
+  const map = {
+    high: '高',
+    medium: '中',
+    low: '低',
+    normal: '普通'
+  }
+  return map[priority] || priority || '普通'
+}
+
+/** 将工单标题中的内部代码转为用户可读文案（兼容历史数据） */
+export function displayIssueTitle(title) {
+  if (!title) return '未命名反馈'
+  const feedbackMatch = title.match(/^AI 问答反馈[:：](.+)$/)
+  if (feedbackMatch) {
+    return `AI 问答反馈：${feedbackTypeLabel(feedbackMatch[1].trim())}`
+  }
+  const searchMatch = title.match(/^search no result:\s*(.+)$/i)
+  if (searchMatch) {
+    return `搜索无结果：${searchMatch[1].trim()}`
+  }
+  return title
+}
+
+const ISSUE_CONTENT_KEY_LABELS = {
+  keyword: '搜索关键词：',
+  query: '搜索关键词：',
+  question: '问题：',
+  feedbackType: '反馈类型：',
+  spaceId: '知识空间：',
+  documentId: '文档编号：'
+}
+
+/** 将工单内容中的内部字段代码转为用户可读文案（兼容历史数据） */
+export function displayIssueContent(content) {
+  if (!content) return ''
+  const trimmed = String(content).trim()
+  const kvMatch = trimmed.match(/^([a-zA-Z_][\w-]*)=(.*)$/s)
+  if (kvMatch) {
+    const key = kvMatch[1]
+    const value = kvMatch[2].trim()
+    const label = ISSUE_CONTENT_KEY_LABELS[key]
+    if (label) {
+      const displayValue = key === 'feedbackType' ? feedbackTypeLabel(value) : value
+      return label + displayValue
+    }
+    return value || trimmed
+  }
+  return trimmed
+}

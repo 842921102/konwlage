@@ -1,5 +1,6 @@
 <template>
   <kb-module-hub
+    class="kb-knowledge-hub"
     title="知识库"
     subtitle="集中管理企业知识空间、文档资产、审核发布与 FAQ 标签体系，让 AI 问答有据可依。"
     badge="Knowledge Center"

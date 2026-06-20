@@ -15,8 +15,8 @@ ruoyi:
 
 # 开发环境配置
 server:
-  # 服务器的HTTP端口，默认为8080
-  port: 8080
+  # 服务器的HTTP端口，默认为8110
+  port: 8110
   servlet:
     # 应用的访问路径
     context-path: /
@@ -157,4 +157,4 @@ kb:
   social:
     frontend-redirect: http://localhost:8081/login/social-callback
     # OAuth callback base URL shown in admin config (backend receives the callback)
-    public-base-url: http://localhost:8080
+    public-base-url: http://localhost:8110

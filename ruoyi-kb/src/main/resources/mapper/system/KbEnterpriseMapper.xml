@@ -14,6 +14,7 @@
         <result property="loginBgUrl" column="login_bg_url"/>
         <result property="themeColor" column="theme_color"/>
         <result property="homeDesc" column="home_desc"/>
+        <result property="loginFooterTip" column="login_footer_tip"/>
         <result property="deploymentType" column="deployment_type"/>
         <result property="status" column="status"/>
         <result property="createBy" column="create_by"/>
@@ -23,7 +24,7 @@
         <result property="remark" column="remark"/>
         <result property="delFlag" column="del_flag"/>
     </resultMap>
-    <sql id="selectVo">select id, enterprise_name, credit_code, contact_name, contact_phone, logo_url, system_name, login_title, copyright_info, login_bg_url, theme_color, home_desc, deployment_type, status, create_by, create_time, update_by, update_time, remark, del_flag from kb_enterprise</sql>
+    <sql id="selectVo">select id, enterprise_name, credit_code, contact_name, contact_phone, logo_url, system_name, login_title, copyright_info, login_bg_url, theme_color, home_desc, login_footer_tip, deployment_type, status, create_by, create_time, update_by, update_time, remark, del_flag from kb_enterprise</sql>
     <select id="selectKbEnterpriseById" resultMap="KbEnterpriseResult"><include refid="selectVo"/> where id = #{id} and del_flag = '0'</select>
     <select id="selectKbEnterpriseFirst" resultMap="KbEnterpriseResult"><include refid="selectVo"/> where del_flag = '0' order by id asc limit 1</select>
     <select id="selectKbEnterpriseList" resultMap="KbEnterpriseResult">
@@ -33,8 +34,8 @@
         </where> order by id desc
     </select>
     <insert id="insertKbEnterprise" useGeneratedKeys="true" keyProperty="id">
-        insert into kb_enterprise (enterprise_name, credit_code, contact_name, contact_phone, logo_url, system_name, login_title, copyright_info, login_bg_url, theme_color, home_desc, deployment_type, status, remark, create_by, create_time)
-        values (#{enterpriseName}, #{creditCode}, #{contactName}, #{contactPhone}, #{logoUrl}, #{systemName}, #{loginTitle}, #{copyrightInfo}, #{loginBgUrl}, #{themeColor}, #{homeDesc}, #{deploymentType}, #{status}, #{remark}, #{createBy}, sysdate())
+        insert into kb_enterprise (enterprise_name, credit_code, contact_name, contact_phone, logo_url, system_name, login_title, copyright_info, login_bg_url, theme_color, home_desc, login_footer_tip, deployment_type, status, remark, create_by, create_time)
+        values (#{enterpriseName}, #{creditCode}, #{contactName}, #{contactPhone}, #{logoUrl}, #{systemName}, #{loginTitle}, #{copyrightInfo}, #{loginBgUrl}, #{themeColor}, #{homeDesc}, #{loginFooterTip}, #{deploymentType}, #{status}, #{remark}, #{createBy}, sysdate())
     </insert>
     <update id="updateKbEnterprise">
         update kb_enterprise<set>
@@ -49,6 +50,7 @@
             <if test="loginBgUrl != null">login_bg_url = #{loginBgUrl}, </if>
             <if test="themeColor != null">theme_color = #{themeColor}, </if>
             <if test="homeDesc != null">home_desc = #{homeDesc}, </if>
+            <if test="loginFooterTip != null">login_footer_tip = #{loginFooterTip}, </if>
             <if test="deploymentType != null">deployment_type = #{deploymentType}, </if>
             <if test="status != null">status = #{status}, </if>
             <if test="remark != null">remark = #{remark}, </if>

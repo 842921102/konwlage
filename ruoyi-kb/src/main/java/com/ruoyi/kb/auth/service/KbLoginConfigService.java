@@ -16,7 +16,7 @@ public class KbLoginConfigService {
     @Autowired
     private KbLoginConfigMapper loginConfigMapper;
 
-    @Value("${kb.social.public-base-url:http://localhost:8080}")
+    @Value("${kb.social.public-base-url:http://localhost:8110}")
     private String publicBaseUrl;
 
     @Value("${server.servlet.context-path:}")
@@ -81,7 +81,7 @@ public class KbLoginConfigService {
     }
 
     public String buildSuggestedCallbackUrl(String provider) {
-        String base = StringUtils.isNotEmpty(publicBaseUrl) ? publicBaseUrl.trim() : "http://localhost:8080";
+        String base = StringUtils.isNotEmpty(publicBaseUrl) ? publicBaseUrl.trim() : "http://localhost:8110";
         if (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }

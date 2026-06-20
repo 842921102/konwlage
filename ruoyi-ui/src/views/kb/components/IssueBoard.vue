@@ -75,7 +75,7 @@
           <div class="kb-list-card__head">
             <div class="kb-list-card__icon"><i :class="sourceIcon(item.sourceType)" /></div>
             <div class="kb-list-card__title-wrap">
-              <h3 class="kb-list-card__title">{{ item.issueTitle || '未命名反馈' }}</h3>
+              <h3 class="kb-list-card__title">{{ displayIssueTitle(item.issueTitle) }}</h3>
               <span class="kb-list-card__subtitle">{{ sourceLabel(item.sourceType) }}</span>
             </div>
             <el-tag size="mini" :type="statusTagType(item.status)">{{ statusLabel(item.status) }}</el-tag>
@@ -122,8 +122,8 @@
           <el-tag size="small" :type="statusTagType(form.status)">{{ statusLabel(form.status) }}</el-tag>
           <el-tag size="small" type="info">{{ sourceLabel(form.sourceType) }}</el-tag>
         </div>
-        <h3>{{ form.issueTitle }}</h3>
-        <p>{{ form.issueContent }}</p>
+        <h3>{{ displayIssueTitle(form.issueTitle) }}</h3>
+        <p>{{ formatIssueContent(form.issueContent) }}</p>
       </div>
       <el-form ref="handleFormRef" :model="handleForm" label-width="96px" class="kb-feedback-dialog__form">
         <el-form-item label="处理动作">
@@ -165,6 +165,7 @@
 <script>
 import { getFeedbackDetail, listFeedback, listMyFeedback, handleFeedback } from '@/api/kb/mvp'
 import { kbCardTone, kbSummarize } from '@/utils/kbUi'
+import { displayIssueTitle, issuePriorityLabel, issueSourceLabel, displayIssueContent as formatIssueContent } from '@/utils/kbText'
 import { checkPermi } from '@/utils/permission'
 
 const STATUS_NAV = [
@@ -184,10 +185,14 @@ const PAGE_META = {
 }
 
 const SOURCE_META = {
-  chat: { label: 'AI 问答', icon: 'el-icon-chat-dot-round' },
+  feedback: { label: 'AI 问答反馈', icon: 'el-icon-chat-dot-round' },
+  chat: { label: 'AI 问答反馈', icon: 'el-icon-chat-dot-round' },
+  search_no_result: { label: '搜索无结果', icon: 'el-icon-search' },
   search: { label: '搜索无结果', icon: 'el-icon-search' },
   document: { label: '文档反馈', icon: 'el-icon-document' },
-  manual: { label: '手动提交', icon: 'el-icon-edit-outline' },
+  user_submit: { label: '用户提交', icon: 'el-icon-edit-outline' },
+  manual: { label: '用户提交', icon: 'el-icon-edit-outline' },
+  admin_create: { label: '管理员录入', icon: 'el-icon-s-custom' },
   expire: { label: '资料过期', icon: 'el-icon-warning-outline' }
 }
 
@@ -271,14 +276,16 @@ export default {
       return kbCardTone(index)
     },
     summarize(text) {
-      return kbSummarize(text, 100) || '暂无详细描述'
+      return kbSummarize(formatIssueContent(text), 100) || '暂无详细描述'
     },
     formatTime(value) {
       return value ? this.parseTime(value, '{y}-{m}-{d} {h}:{i}') : '—'
     },
     sourceLabel(sourceType) {
       if (SOURCE_META[sourceType]) return SOURCE_META[sourceType].label
-      return this.selectDictLabel(this.dict.type.kb_issue_source_type, sourceType) || sourceType || '其他来源'
+      const label = issueSourceLabel(sourceType)
+      if (label !== sourceType) return label
+      return this.selectDictLabel(this.dict.type.kb_issue_source_type, sourceType) || '其他来源'
     },
     sourceIcon(sourceType) {
       return (SOURCE_META[sourceType] && SOURCE_META[sourceType].icon) || 'el-icon-chat-line-square'
@@ -290,7 +297,10 @@ export default {
       return { pending: 'warning', processing: '', resolved: 'success', closed: 'info' }[status] || 'info'
     },
     priorityLabel(priority) {
-      return { high: '高', medium: '中', low: '低' }[priority] || priority || '普通'
+      return issuePriorityLabel(priority)
+    },
+    displayIssueTitle(title) {
+      return displayIssueTitle(title)
     },
     handleTypeLabel(type) {
       return HANDLE_TYPES[type] || type

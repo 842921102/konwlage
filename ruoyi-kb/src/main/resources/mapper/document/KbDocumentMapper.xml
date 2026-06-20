@@ -48,8 +48,8 @@
             <if test="publishStatus != null and publishStatus != ''"> and publish_status like concat('%', #{publishStatus}, '%')</if>
             <if test="failReason != null and failReason != ''"> and fail_reason like concat('%', #{failReason}, '%')</if></where> order by id desc
     </select>
-    <insert id="insertKbDocument" useGeneratedKeys="true" keyProperty="id">
-        insert into kb_document (space_id, category_id, doc_name, doc_type, file_url, file_size, file_hash, version_no, owner_user_id, tags, dify_document_id, parse_status, publish_status, permission_mode, upload_user_id, is_public, fail_reason, create_by, create_time) values (#{spaceId}, #{categoryId}, #{docName}, #{docType}, #{fileUrl}, #{fileSize}, #{fileHash}, #{versionNo}, #{ownerUserId}, #{tags}, #{difyDocumentId}, #{parseStatus}, #{publishStatus}, #{permissionMode}, #{uploadUserId}, #{isPublic}, #{failReason}, #{createBy}, sysdate())
+    <insert id="insertKbDocument">
+        insert into kb_document (id, space_id, category_id, doc_name, doc_type, file_url, file_size, file_hash, version_no, owner_user_id, tags, dify_document_id, parse_status, publish_status, permission_mode, upload_user_id, is_public, fail_reason, create_by, create_time) values (#{id}, #{spaceId}, #{categoryId}, #{docName}, #{docType}, #{fileUrl}, #{fileSize}, #{fileHash}, #{versionNo}, #{ownerUserId}, #{tags}, #{difyDocumentId}, #{parseStatus}, #{publishStatus}, #{permissionMode}, #{uploadUserId}, #{isPublic}, #{failReason}, #{createBy}, sysdate())
     </insert>
     <update id="updateKbDocument">
         update kb_document<set>            <if test="spaceId != null">space_id = #{spaceId}, </if>

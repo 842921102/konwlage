@@ -5,6 +5,7 @@
         <div class="kb-chat-sidebar__block">
           <label class="kb-chat-sidebar__label">当前知识库</label>
           <el-select v-model="selectedSpaceId" size="small" placeholder="选择知识库" class="kb-chat-space-select">
+            <el-option :value="ALL_SPACES_ID" :label="allSpacesOptionLabel" />
             <el-option v-for="space in spaces" :key="space.id" :label="spaceOptionLabel(space)" :value="space.id" />
           </el-select>
         </div>
@@ -64,17 +65,24 @@
             </div>
             <h3>向企业知识库提问</h3>
             <p>系统将检索已发布文档与 FAQ，结合 AI 引擎生成有据可依的回答。</p>
-            <div class="kb-chat-suggestions">
-              <button
-                v-for="(item, i) in suggestions"
-                :key="i"
-                type="button"
-                class="kb-chat-suggestion"
-                @click="useSuggestion(item.question || item)"
-              >
-                <span class="kb-chat-suggestion__text">{{ displayQuestion(item.question || item) }}</span>
-                <span v-if="item.sourceType" class="kb-chat-suggestion__tag">{{ shortSourceLabel(item) }}</span>
-              </button>
+            <div v-if="suggestions.length" class="kb-chat-suggestions-wrap">
+              <div class="kb-chat-suggestions__head">
+                <span>试试这些问题</span>
+                <button type="button" class="kb-chat-suggestions__refresh" @click="refreshSuggestions">换一批</button>
+              </div>
+              <div class="kb-chat-suggestions">
+                <button
+                  v-for="(item, i) in suggestions"
+                  :key="`${item.question || item}-${i}`"
+                  type="button"
+                  class="kb-chat-suggestion"
+                  :style="{ animationDelay: `${i * 60}ms` }"
+                  @click="useSuggestion(item.question || item)"
+                >
+                  <span class="kb-chat-suggestion__text">{{ displayQuestion(item.question || item) }}</span>
+                  <span v-if="item.sourceType" class="kb-chat-suggestion__tag">{{ shortSourceLabel(item) }}</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -131,7 +139,7 @@
             />
             <div class="kb-chat-composer__bar">
               <span class="kb-chat-composer__hint">{{ selectedSpaceLabel }}</span>
-              <button type="button" class="kb-chat-send" :disabled="!input.trim() || sending || !selectedSpaceId" @click="send">
+              <button type="button" class="kb-chat-send" :disabled="!input.trim() || sending || selectedSpaceId == null" @click="send">
                 <i class="el-icon-s-promotion" />
                 发送
               </button>
@@ -199,10 +207,13 @@ import {
   listChatSuggestions
 } from '@/api/kb/mvp'
 
+const ALL_SPACES_ID = 0
+
 export default {
   name: 'KbChat',
   data() {
     return {
+      ALL_SPACES_ID,
       input: '',
       selectedSpaceId: null,
       sessionId: null,
@@ -216,6 +227,7 @@ export default {
       refDetail: null,
       currentRef: null,
       suggestions: [],
+      allSuggestions: [],
       sidebarOpen: false
     }
   },
@@ -225,8 +237,15 @@ export default {
       return (space) => `${space.spaceName} (${space.docCount || 0} 篇)`
     },
     selectedSpaceLabel() {
+      if (this.selectedSpaceId === ALL_SPACES_ID) {
+        return '全部知识库'
+      }
       const space = this.spaces.find(s => s.id === this.selectedSpaceId)
       return space ? space.spaceName : '未选择知识库'
+    },
+    allSpacesOptionLabel() {
+      const total = this.spaces.reduce((sum, space) => sum + (space.docCount || 0), 0)
+      return `全部知识库 (${total} 篇)`
     }
   },
   created() {
@@ -239,18 +258,14 @@ export default {
       })
       listChatSpaces().then(res => {
         this.spaces = res.data || []
-        if (this.$route.query.spaceId) {
+        if (this.$route.query.spaceId != null && this.$route.query.spaceId !== '') {
           this.selectedSpaceId = Number(this.$route.query.spaceId)
         } else if (this.spaces.length) {
-          this.selectedSpaceId = this.spaces[0].id
+          this.selectedSpaceId = ALL_SPACES_ID
         }
       })
       listChatSessions().then(res => { this.sessions = res.data || [] })
-      listChatSuggestions({ limit: 3 }).then(res => {
-        this.suggestions = res.data || []
-      }).catch(() => {
-        this.suggestions = []
-      })
+      this.loadSuggestions()
       if (this.$route.query.sessionId) {
         this.loadSession(Number(this.$route.query.sessionId))
       }
@@ -260,8 +275,29 @@ export default {
         this.$nextTick(() => this.send())
       }
     },
+    loadSuggestions() {
+      listChatSuggestions({ limit: 12 }).then(res => {
+        this.allSuggestions = res.data || []
+        this.suggestions = this.pickRandomSuggestions(this.allSuggestions)
+      }).catch(() => {
+        this.allSuggestions = []
+        this.suggestions = []
+      })
+    },
+    refreshSuggestions() {
+      this.suggestions = this.pickRandomSuggestions(this.allSuggestions)
+    },
+    pickRandomSuggestions(list) {
+      const pool = [...list]
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        ;[pool[i], pool[j]] = [pool[j], pool[i]]
+      }
+      if (!pool.length) return []
+      return pool.slice(0, Math.min(3, pool.length))
+    },
     newSession() {
-      if (!this.selectedSpaceId) {
+      if (this.selectedSpaceId == null) {
         this.$message.warning('请先选择知识库')
         return
       }
@@ -288,6 +324,10 @@ export default {
       this.sessionId = id
       this.sidebarOpen = false
       getChatSession(id).then(res => {
+        const session = res.data.session
+        if (session && session.spaceId != null) {
+          this.selectedSpaceId = session.spaceId
+        }
         const list = res.data.messages || []
         this.messages = []
         list.forEach(item => {
@@ -330,7 +370,7 @@ export default {
     },
     send() {
       const text = this.displayQuestion(this.input)
-      if (!text || !this.selectedSpaceId) return
+      if (!text || this.selectedSpaceId == null) return
       if (!this.aiEngineReady) {
         this.$message.warning('请先配置 AI 引擎')
         return
@@ -667,6 +707,36 @@ export default {
   }
 }
 
+.kb-chat-suggestions-wrap {
+  width: 100%;
+  max-width: 520px;
+}
+
+.kb-chat-suggestions__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 12px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.kb-chat-suggestions__refresh {
+  padding: 2px 8px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #2563eb;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+
+  &:hover {
+    background: #eff6ff;
+  }
+}
+
 .kb-chat-suggestions {
   display: flex;
   flex-direction: column;
@@ -685,6 +755,7 @@ export default {
   cursor: pointer;
   text-align: left;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  animation: kb-chat-suggestion-in 0.4s ease both;
 
   &__text {
     flex: 1;
@@ -712,6 +783,17 @@ export default {
     .kb-chat-suggestion__text {
       color: #2563eb;
     }
+  }
+}
+
+@keyframes kb-chat-suggestion-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 

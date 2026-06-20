@@ -7,9 +7,11 @@ import java.util.Map;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import com.ruoyi.common.annotation.Anonymous;
 import com.ruoyi.common.core.controller.BaseController;
 import com.ruoyi.common.core.domain.AjaxResult;
 import com.ruoyi.common.core.page.TableDataInfo;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.kb.document.domain.KbDocument;
 import com.ruoyi.kb.feedback.domain.KbIssue;
 import com.ruoyi.kb.feedback.service.IKbIssueService;
@@ -21,6 +23,8 @@ import com.ruoyi.kb.qa.domain.KbChatSession;
 import com.ruoyi.kb.qa.service.IKbChatMessageService;
 import com.ruoyi.kb.qa.service.IKbChatReferenceService;
 import com.ruoyi.kb.space.service.IKbSpaceService;
+import com.ruoyi.kb.system.domain.KbEnterprise;
+import com.ruoyi.kb.system.service.IKbEnterpriseService;
 import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
@@ -38,6 +42,24 @@ public class KbPortalController extends BaseController {
     private IKbIssueService issueService;
     @Autowired
     private KbSpacePermissionService permissionService;
+    @Autowired
+    private IKbEnterpriseService enterpriseService;
+
+    @Anonymous
+    @GetMapping("/branding")
+    public AjaxResult branding() {
+        KbEnterprise enterprise = enterpriseService.selectKbEnterpriseFirst();
+        Map<String, Object> data = new HashMap<>();
+        if (enterprise != null) {
+            data.put("systemName", StringUtils.defaultIfEmpty(enterprise.getSystemName(), "企业私有化 AI 知识库"));
+            data.put("logoUrl", enterprise.getLogoUrl());
+            data.put("loginTitle", enterprise.getLoginTitle());
+            data.put("loginFooterTip", enterprise.getLoginFooterTip());
+            data.put("copyrightInfo", enterprise.getCopyrightInfo());
+            data.put("themeColor", enterprise.getThemeColor());
+        }
+        return success(data);
+    }
 
     @GetMapping("/home")
     public AjaxResult home() {

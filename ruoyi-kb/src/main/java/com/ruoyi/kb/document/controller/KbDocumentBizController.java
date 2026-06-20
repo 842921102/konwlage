@@ -60,6 +60,29 @@ public class KbDocumentBizController extends BaseController {
         return success(documentService.refreshParseStatus(id, getUsername()));
     }
 
+    @PreAuthorize("@ss.hasPermi('kb:document:query')")
+    @GetMapping("/{id}/view")
+    public AjaxResult view(@PathVariable Long id) {
+        if (!documentPermissionService.canManage(getUserId(), id)
+            && !documentPermissionService.canView(getUserId(), id)) {
+            return error("您暂无该文档的查看权限");
+        }
+        return success(documentService.getDocumentView(id, getUserId()));
+    }
+
+    @PreAuthorize("@ss.hasPermi('kb:document:query')")
+    @GetMapping("/{id}/segments")
+    public AjaxResult segments(@PathVariable Long id,
+                                 @RequestParam(required = false, defaultValue = "1") Integer page,
+                                 @RequestParam(required = false, defaultValue = "10") Integer limit,
+                                 @RequestParam(required = false) String keyword) {
+        if (!documentPermissionService.canManage(getUserId(), id)
+            && !documentPermissionService.canView(getUserId(), id)) {
+            return error("您暂无该文档的查看权限");
+        }
+        return success(documentService.listDocumentSegments(id, getUserId(), page, limit, keyword));
+    }
+
     @PreAuthorize("@ss.hasPermi('kb:document:edit')")
     @Log(title = "文档重新同步", businessType = BusinessType.UPDATE)
     @PostMapping("/{id}/resync")
@@ -142,8 +165,11 @@ public class KbDocumentBizController extends BaseController {
             ? permissionUserMapper.selectNickNameByUserId(doc.getUploadUserId()) : null);
         row.put("canManage", documentPermissionService.canManage(getUserId(), doc.getId()));
         row.put("canView", documentPermissionService.canView(getUserId(), doc.getId()));
-        row.put("difyDocumentId", doc.getDifyDocumentId());
+        row.put("aiIndexed", StringUtils.isNotEmpty(doc.getDifyDocumentId()));
         row.put("failReason", doc.getFailReason());
+        row.put("parseProgress", doc.getParseProgress());
+        row.put("parseStage", doc.getParseStage());
+        row.put("parseStageLabel", doc.getParseStageLabel());
         row.put("updateTime", doc.getUpdateTime());
         row.put("createTime", doc.getCreateTime());
         return row;

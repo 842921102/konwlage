@@ -21,7 +21,7 @@ public final class DifyErrorMessages {
             case 403:
                 return "\u6743\u9650\u4e0d\u8db3\uff08403\uff09\uff0c\u8bf7\u68c0\u67e5\u662f\u5426\u4f7f\u7528\u4e86\u6b63\u786e\u7684 Service API Key\uff08\u77e5\u8bc6\u5e93\u540c\u6b65\u9700 Dataset Service Key\uff09";
             case 404:
-                return "AI \u670d\u52a1\u5730\u5740\u9519\u8bef\uff08404\uff09\uff0c\u8bf7\u68c0\u67e5\u5730\u5740\u3001\u7aef\u53e3\u662f\u5426\u6b63\u786e\uff0c\u53ef\u586b http://dify-api:5001 \u6216\u5e26 /v1 \u7684\u5730\u5740";
+                return "AI \u670d\u52a1\u5730\u5740\u9519\u8bef\uff08404\uff09\uff0c\u8bf7\u68c0\u67e5\u5730\u5740\u3001\u7aef\u53e3\u662f\u5426\u6b63\u786e";
             default:
                 if (StringUtils.isNotEmpty(detail)) {
                     return "AI \u5f15\u64ce\u8bf7\u6c42\u5931\u8d25\uff08" + code + "\uff09\uff1a" + detail;
@@ -60,10 +60,10 @@ public final class DifyErrorMessages {
         String msg = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
         String lower = msg.toLowerCase();
         if (lower.contains("connection refused")) {
-            return "\u5730\u5740\u4e0d\u53ef\u8bbf\u95ee\uff08Connection refused\uff09\uff0c\u8bf7\u786e\u8ba4 Dify \u5df2\u542f\u52a8\u4e14\u672c\u7cfb\u7edf\u540e\u7aef\u4e0e Dify \u5728\u540c\u4e00\u5185\u7f51\u6216 Docker \u7f51\u7edc";
+            return "\u5730\u5740\u4e0d\u53ef\u8bbf\u95ee\uff08Connection refused\uff09\uff0c\u8bf7\u786e\u8ba4 AI \u5f15\u64ce\u5df2\u542f\u52a8\u4e14\u672c\u7cfb\u7edf\u540e\u7aef\u4e0e\u5176\u5728\u540c\u4e00\u5185\u7f51\u6216 Docker \u7f51\u7edc";
         }
         if (lower.contains("timed out") || lower.contains("timeout")) {
-            return "\u8fde\u63a5\u8d85\u65f6\uff0c\u8bf7\u68c0\u67e5 Dify \u662f\u5426\u542f\u52a8\u3001\u7aef\u53e3\u662f\u5426\u5f00\u653e\u3001Docker \u7f51\u7edc\u662f\u5426\u4e92\u901a";
+            return "\u8fde\u63a5\u8d85\u65f6\uff0c\u8bf7\u68c0\u67e5 AI \u5f15\u64ce\u662f\u5426\u542f\u52a8\u3001\u7aef\u53e3\u662f\u5426\u5f00\u653e\u3001Docker \u7f51\u7edc\u662f\u5426\u4e92\u901a";
         }
         if (lower.contains("unknownhost") || lower.contains("unknown host")) {
             return "AI \u670d\u52a1\u5730\u5740\u65e0\u6cd5\u89e3\u6790\uff0c\u8bf7\u68c0\u67e5\u4e3b\u673a\u540d\u6216 Docker \u670d\u52a1\u540d\u662f\u5426\u6b63\u786e";

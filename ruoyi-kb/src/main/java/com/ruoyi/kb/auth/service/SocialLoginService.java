@@ -47,7 +47,7 @@ public class SocialLoginService {
     @Value("${kb.social.frontend-redirect:http://localhost:80/login/social-callback}")
     private String frontendRedirect;
 
-    @Value("${kb.social.public-base-url:http://localhost:8080}")
+    @Value("${kb.social.public-base-url:http://localhost:8110}")
     private String publicBaseUrl;
 
     @Value("${server.servlet.context-path:}")
@@ -262,7 +262,7 @@ public class SocialLoginService {
     }
 
     private String buildCallbackUrl(String provider) {
-        String base = StringUtils.isNotEmpty(publicBaseUrl) ? publicBaseUrl.trim() : "http://localhost:8080";
+        String base = StringUtils.isNotEmpty(publicBaseUrl) ? publicBaseUrl.trim() : "http://localhost:8110";
         if (base.endsWith("/")) {
             base = base.substring(0, base.length() - 1);
         }

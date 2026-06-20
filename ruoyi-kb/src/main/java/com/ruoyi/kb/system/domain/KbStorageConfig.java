@@ -12,6 +12,11 @@ public class KbStorageConfig extends BaseEntity {
     private String minioBucket;
     private String minioAccessKey;
     private String minioSecretKey;
+    private String cosSecretId;
+    private String cosSecretKey;
+    private String cosRegion;
+    private String cosBucket;
+    private String cosPathPrefix;
     private Long maxFileSize;
     private String allowFileTypes;
     private String status;
@@ -30,6 +35,16 @@ public class KbStorageConfig extends BaseEntity {
     public void setMinioAccessKey(String minioAccessKey) { this.minioAccessKey = minioAccessKey; }
     public String getMinioSecretKey() { return minioSecretKey; }
     public void setMinioSecretKey(String minioSecretKey) { this.minioSecretKey = minioSecretKey; }
+    public String getCosSecretId() { return cosSecretId; }
+    public void setCosSecretId(String cosSecretId) { this.cosSecretId = cosSecretId; }
+    public String getCosSecretKey() { return cosSecretKey; }
+    public void setCosSecretKey(String cosSecretKey) { this.cosSecretKey = cosSecretKey; }
+    public String getCosRegion() { return cosRegion; }
+    public void setCosRegion(String cosRegion) { this.cosRegion = cosRegion; }
+    public String getCosBucket() { return cosBucket; }
+    public void setCosBucket(String cosBucket) { this.cosBucket = cosBucket; }
+    public String getCosPathPrefix() { return cosPathPrefix; }
+    public void setCosPathPrefix(String cosPathPrefix) { this.cosPathPrefix = cosPathPrefix; }
     public Long getMaxFileSize() { return maxFileSize; }
     public void setMaxFileSize(Long maxFileSize) { this.maxFileSize = maxFileSize; }
     public String getAllowFileTypes() { return allowFileTypes; }

@@ -1,5 +1,5 @@
 <template>
-  <div class="kb-home">
+  <div class="kb-home" :class="{ 'kb-home--centered': !showResults }">
     <div class="kb-home__hero">
       <div class="kb-home__logo">
         <img v-if="logoUrl" :src="logoUrl" alt="logo" class="kb-home__logo-img">
@@ -281,7 +281,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-.kb-home { min-height: calc(100vh - 57px); padding: 48px 24px 64px; background: #fafbfc; }
+.kb-home { min-height: calc(100vh - 57px); padding: 48px 24px 64px; background: #fafbfc; box-sizing: border-box; }
 .kb-home__hero { max-width: 900px; margin: 0 auto; text-align: center; }
 .kb-home__logo { display: flex; justify-content: center; margin-bottom: 20px; svg, .kb-home__logo-img { width: 56px; height: 56px; border-radius: 12px; } }
 .kb-home__title { margin: 0 0 12px; font-size: 32px; font-weight: 600; color: #111827; }
@@ -400,7 +400,19 @@ export default {
 .kb-picker-list { display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 768px) {
   .kb-home {
-    padding: 24px 16px 48px;
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+    min-height: calc(100vh - 53px - 56px - env(safe-area-inset-bottom, 0px));
+    box-sizing: border-box;
+  }
+
+  .kb-home--centered {
+    justify-content: center;
+  }
+
+  .kb-home__hero {
+    width: 100%;
   }
 
   .kb-home__title {
@@ -440,17 +452,7 @@ export default {
   }
 
   .kb-home__columns {
-    grid-template-columns: 1fr;
-  }
-
-  .kb-home__list li {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-
-    span:last-child {
-      font-size: 11px;
-    }
+    display: none;
   }
 
   .kb-home-recommend__chip {

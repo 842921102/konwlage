@@ -18,4 +18,9 @@ public interface IKbDocumentService {
     KbDocument resyncDocument(Long documentId, String username);
     void publishDocument(Long documentId, String username);
     void disableDocument(Long documentId, String username);
+    void enrichParseProgress(KbDocument document);
+    Map<String, Object> getDocumentView(Long documentId, Long userId);
+    Map<String, Object> listDocumentSegments(Long documentId, Long userId, Integer page, Integer limit, String keyword);
+    Map<String, Object> updateDocumentSegment(Long documentId, Long userId, String segmentId, String content,
+                                              String answer, Boolean enabled, List<String> keywords);
 }

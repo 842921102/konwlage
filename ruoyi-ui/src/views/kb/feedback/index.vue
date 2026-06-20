@@ -1,5 +1,6 @@
 <template>
   <kb-module-hub
+    class="kb-feedback-hub"
     title="问题反馈"
     subtitle="统一处理员工反馈、AI 未命中问题与资料过期建议，形成知识补全闭环。"
     badge="Feedback Desk"
@@ -36,7 +37,7 @@
           class="kb-recent-item"
         >
           <div class="kb-recent-item__main">
-            <p class="kb-recent-item__title">{{ item.issueTitle || '未命名反馈' }}</p>
+            <p class="kb-recent-item__title">{{ displayIssueTitle(item.issueTitle) }}</p>
             <p class="kb-recent-item__meta">{{ sourceLabel(item.sourceType) }} · {{ formatTime(item.updateTime || item.createTime) }}</p>
           </div>
           <span class="kb-recent-item__badge" :class="'kb-recent-item__badge--' + (item.status || 'pending')">
@@ -50,6 +51,7 @@
 </template>
 
 <script>
+import { displayIssueTitle, issueSourceLabel } from '@/utils/kbText'
 import KbModuleHub from '@/components/KbModuleHub'
 import { listFeedback } from '@/api/kb/mvp'
 
@@ -61,10 +63,14 @@ const STATUS_META = {
 }
 
 const SOURCE_LABELS = {
-  chat: 'AI 问答',
+  feedback: 'AI 问答反馈',
+  chat: 'AI 问答反馈',
+  search_no_result: '搜索无结果',
   search: '搜索无结果',
   document: '文档反馈',
-  manual: '手动提交',
+  user_submit: '用户提交',
+  manual: '用户提交',
+  admin_create: '管理员录入',
   expire: '资料过期'
 }
 
@@ -130,7 +136,10 @@ export default {
       return (STATUS_META[status] && STATUS_META[status].label) || status || '待处理'
     },
     sourceLabel(sourceType) {
-      return SOURCE_LABELS[sourceType] || sourceType || '其他来源'
+      return SOURCE_LABELS[sourceType] || issueSourceLabel(sourceType)
+    },
+    displayIssueTitle(title) {
+      return displayIssueTitle(title)
     },
     formatTime(value) {
       return value ? this.parseTime(value, '{y}-{m}-{d} {h}:{i}') : '—'

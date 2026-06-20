@@ -1,5 +1,6 @@
 package com.ruoyi.kb.document.controller;
 import java.util.List;
+import java.util.Map;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -40,6 +41,7 @@ public class KbDocumentController extends BaseController {
                 doc.setUploadUserName(permissionUserMapper.selectNickNameByUserId(doc.getUploadUserId()));
             }
             doc.setCanManageFlag(documentPermissionService.canManage(userId, doc.getId()));
+            service.enrichParseProgress(doc);
         }
     }
     @PreAuthorize("@ss.hasPermi('kb:document:export')")
@@ -49,6 +51,45 @@ public class KbDocumentController extends BaseController {
         ExcelUtil<KbDocument> util = new ExcelUtil<>(KbDocument.class);
         util.exportExcel(response, service.selectKbDocumentList(query), "文档");
     }
+    @PreAuthorize("@ss.hasPermi('kb:document:query')")
+    @GetMapping("/{id}/view")
+    public AjaxResult view(@PathVariable Long id) {
+        if (!documentPermissionService.canView(getUserId(), id)) {
+            return error("您暂无该文档的查看权限");
+        }
+        return success(service.getDocumentView(id, getUserId()));
+    }
+
+    @PreAuthorize("@ss.hasPermi('kb:document:query')")
+    @GetMapping("/{id}/segments")
+    public AjaxResult segments(@PathVariable Long id,
+                                 @RequestParam(required = false, defaultValue = "1") Integer page,
+                                 @RequestParam(required = false, defaultValue = "10") Integer limit,
+                                 @RequestParam(required = false) String keyword) {
+        if (!documentPermissionService.canView(getUserId(), id)) {
+            return error("您暂无该文档的查看权限");
+        }
+        return success(service.listDocumentSegments(id, getUserId(), page, limit, keyword));
+    }
+
+    @PreAuthorize("@ss.hasPermi('kb:document:edit')")
+    @Log(title = "文档分段", businessType = BusinessType.UPDATE)
+    @PostMapping("/{id}/segments/{segmentId}")
+    public AjaxResult updateSegment(@PathVariable Long id, @PathVariable String segmentId,
+                                    @RequestBody Map<String, Object> body) {
+        if (!documentPermissionService.canManage(getUserId(), id)) {
+            return error("您暂无该文档的管理权限");
+        }
+        String content = body.get("content") != null ? body.get("content").toString() : null;
+        String answer = body.get("answer") != null ? body.get("answer").toString() : null;
+        Boolean enabled = body.get("enabled") != null ? Boolean.valueOf(body.get("enabled").toString()) : null;
+        List<String> keywords = null;
+        if (body.get("keywords") != null) {
+            keywords = com.alibaba.fastjson2.JSON.parseArray(com.alibaba.fastjson2.JSON.toJSONString(body.get("keywords")), String.class);
+        }
+        return success(service.updateDocumentSegment(id, getUserId(), segmentId, content, answer, enabled, keywords));
+    }
+
     @PreAuthorize("@ss.hasPermi('kb:document:query')")
     @GetMapping("/{id}")
     public AjaxResult getInfo(@PathVariable Long id) {

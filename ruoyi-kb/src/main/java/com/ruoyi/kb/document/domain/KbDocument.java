@@ -87,6 +87,9 @@ public class KbDocument extends BaseEntity {
     private transient String visibleScopeLabel;
     private transient String uploadUserName;
     private transient Boolean canManageFlag;
+    private transient Integer parseProgress;
+    private transient String parseStage;
+    private transient String parseStageLabel;
     public String getDelFlag() { return delFlag; }
     public void setDelFlag(String delFlag) { this.delFlag = delFlag; }
 
@@ -136,5 +139,11 @@ public class KbDocument extends BaseEntity {
     public void setUploadUserName(String uploadUserName) { this.uploadUserName = uploadUserName; }
     public Boolean getCanManageFlag() { return canManageFlag; }
     public void setCanManageFlag(Boolean canManageFlag) { this.canManageFlag = canManageFlag; }
+    public Integer getParseProgress() { return parseProgress; }
+    public void setParseProgress(Integer parseProgress) { this.parseProgress = parseProgress; }
+    public String getParseStage() { return parseStage; }
+    public void setParseStage(String parseStage) { this.parseStage = parseStage; }
+    public String getParseStageLabel() { return parseStageLabel; }
+    public void setParseStageLabel(String parseStageLabel) { this.parseStageLabel = parseStageLabel; }
 
 }

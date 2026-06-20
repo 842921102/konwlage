@@ -60,14 +60,18 @@
           <div class="kb-list-card__head">
             <div class="kb-list-card__icon"><i :class="docIcon(doc.docType)" /></div>
             <div class="kb-list-card__title-wrap">
-              <h3 class="kb-list-card__title">{{ doc.docName }}</h3>
+              <h3 class="kb-list-card__title kb-list-card__title--link" @click="openViewDialog(doc)">{{ doc.docName }}</h3>
               <span class="kb-list-card__subtitle">{{ doc.docType || '文档' }} · {{ doc.uploadUserName || '未知' }}</span>
             </div>
           </div>
           <div class="kb-list-card__tags">
             <el-tag size="mini" :type="parseTagType(doc.parseStatus)">{{ parseLabel(doc.parseStatus) }}</el-tag>
+            <el-tag v-if="doc.parseStatus === 'parsing' && doc.parseStageLabel" size="mini" type="warning">{{ doc.parseStageLabel }}</el-tag>
             <el-tag size="mini" :type="publishTagType(doc.publishStatus)">{{ publishLabel(doc.publishStatus) }}</el-tag>
             <el-tag v-if="doc.visibleScopeLabel" size="mini" type="info">{{ doc.visibleScopeLabel }}</el-tag>
+          </div>
+          <div v-if="doc.parseStatus === 'parsing' && doc.parseProgress != null" class="kb-list-card__progress">
+            <el-progress :percentage="doc.parseProgress" :stroke-width="6" :show-text="true" />
           </div>
           <div class="kb-list-card__meta">
             <div class="kb-list-card__meta-item">
@@ -84,6 +88,7 @@
             </div>
           </div>
           <div class="kb-list-card__actions">
+            <el-button size="mini" round @click="openViewDialog(doc)" v-hasPermi="['kb:document:query']">查看</el-button>
             <el-button
               v-if="doc.canManageFlag && doc.parseStatus === 'success' && doc.publishStatus !== 'published'"
               size="mini"
@@ -103,7 +108,7 @@
             <el-dropdown trigger="click" @command="cmd => handleDocMore(cmd, doc)">
               <el-button size="mini" round icon="el-icon-more" />
               <el-dropdown-menu slot="dropdown">
-                <el-dropdown-item v-if="!doc.difyDocumentId && doc.canManageFlag" command="resync" v-hasPermi="['kb:document:edit']">重新同步</el-dropdown-item>
+                <el-dropdown-item v-if="!isDocAiIndexed(doc) && doc.canManageFlag" command="resync" v-hasPermi="['kb:document:edit']">重新同步</el-dropdown-item>
                 <el-dropdown-item command="refresh" v-hasPermi="['kb:document:query']">刷新解析状态</el-dropdown-item>
                 <el-dropdown-item v-if="doc.canManageFlag" command="delete" divided v-hasPermi="['kb:document:remove']">删除</el-dropdown-item>
               </el-dropdown-menu>
@@ -199,13 +204,153 @@
         <el-button type="primary" :loading="permissionSaving" @click="submitPermission">保存</el-button>
       </div>
     </el-dialog>
+
+    <el-dialog
+      :title="viewData.document ? viewData.document.docName : '文档查看'"
+      :visible.sync="openView"
+      width="920px"
+      append-to-body
+      class="kb-doc-view-dialog"
+      @close="resetViewDialog"
+    >
+      <div v-loading="viewLoading">
+        <div v-if="viewData.document" class="kb-doc-view__summary">
+          <div class="kb-doc-view__tags">
+            <el-tag size="small" :type="parseTagType(viewData.document.parseStatus)">{{ parseLabel(viewData.document.parseStatus) }}</el-tag>
+            <el-tag size="small" :type="publishTagType(viewData.document.publishStatus)">{{ publishLabel(viewData.document.publishStatus) }}</el-tag>
+            <el-tag v-if="viewData.document.visibleScopeLabel" size="small" type="info">{{ viewData.document.visibleScopeLabel }}</el-tag>
+          </div>
+          <div class="kb-doc-view__stats">
+            <div class="kb-doc-view__stat">
+              <strong>{{ segmentTotal != null ? segmentTotal : '—' }}</strong>
+              <span>分段数</span>
+            </div>
+            <div class="kb-doc-view__stat">
+              <strong>{{ viewWordCount != null ? viewWordCount : '—' }}</strong>
+              <span>字数</span>
+            </div>
+            <div class="kb-doc-view__stat">
+              <strong>{{ viewIndexStats && viewIndexStats.tokens != null ? viewIndexStats.tokens : '—' }}</strong>
+              <span>Token</span>
+            </div>
+            <div class="kb-doc-view__stat">
+              <strong>{{ viewIndexStats && viewIndexStats.hitCount != null ? viewIndexStats.hitCount : '—' }}</strong>
+              <span>命中次数</span>
+            </div>
+          </div>
+          <p v-if="viewData.space" class="kb-doc-view__meta">
+            知识空间：{{ viewData.space.spaceName }}
+            <span v-if="viewData.document && viewData.document.id"> · 文档编号：{{ viewData.document.id }}</span>
+          </p>
+          <el-alert v-if="viewEngineError" :title="viewEngineError" type="warning" show-icon :closable="false" class="kb-doc-view__alert" />
+        </div>
+
+        <el-tabs v-model="viewActiveTab">
+          <el-tab-pane label="分段预览" name="segments">
+            <div v-if="!viewData.document || !isViewDocAiIndexed" class="kb-doc-view__empty">
+              <p>文档尚未同步到 AI 引擎，暂无分段数据</p>
+            </div>
+            <template v-else>
+              <div class="kb-doc-view__toolbar">
+                <el-input
+                  v-model="segmentKeyword"
+                  size="small"
+                  clearable
+                  placeholder="搜索分段内容…"
+                  prefix-icon="el-icon-search"
+                  @keyup.enter.native="loadSegments(1)"
+                  @clear="loadSegments(1)"
+                />
+                <el-button size="small" round @click="loadSegments(1)">搜索</el-button>
+              </div>
+              <div v-loading="segmentLoading" class="kb-doc-view__segments-wrap">
+              <div v-if="segmentList.length" class="kb-doc-view__segments">
+                <article v-for="seg in segmentList" :key="seg.id" class="kb-doc-segment" :class="{ 'is-editing': editingSegmentId === seg.id }">
+                  <div class="kb-doc-segment__head">
+                    <span class="kb-doc-segment__pos">#{{ seg.position }}</span>
+                    <el-tag size="mini" type="info">{{ displayWordCount(seg) }} 字</el-tag>
+                    <el-tag size="mini">{{ seg.tokens || 0 }} Token</el-tag>
+                    <el-tag size="mini" type="warning">命中 {{ seg.hitCount || 0 }}</el-tag>
+                    <el-tag size="mini" :type="segmentStatusType(seg)">{{ segmentStatusLabel(seg) }}</el-tag>
+                    <div v-if="canEditSegments" class="kb-doc-segment__actions">
+                      <template v-if="editingSegmentId === seg.id">
+                        <el-button type="text" size="mini" :loading="segmentSaving" @click="saveSegment(seg)">保存</el-button>
+                        <el-button type="text" size="mini" @click="cancelEditSegment">取消</el-button>
+                      </template>
+                      <template v-else>
+                        <el-button type="text" size="mini" @click="startEditSegment(seg)">编辑</el-button>
+                        <el-switch
+                          v-model="seg.enabled"
+                          active-text="启用"
+                          inactive-text="禁用"
+                          @change="val => toggleSegmentEnabled(seg, val)"
+                        />
+                      </template>
+                    </div>
+                  </div>
+                  <template v-if="editingSegmentId === seg.id">
+                    <el-input
+                      v-model="segmentEditForm.content"
+                      type="textarea"
+                      :rows="8"
+                      placeholder="分段内容"
+                      class="kb-doc-segment__editor"
+                    />
+                    <el-input
+                      v-if="isQaDocForm"
+                      v-model="segmentEditForm.answer"
+                      type="textarea"
+                      :rows="4"
+                      placeholder="问答答案（QA 模式）"
+                      class="kb-doc-segment__editor"
+                    />
+                  </template>
+                  <template v-else>
+                    <pre class="kb-doc-segment__content">{{ seg.content }}</pre>
+                    <pre v-if="seg.answer" class="kb-doc-segment__answer">答：{{ seg.answer }}</pre>
+                  </template>
+                  <div v-if="seg.keywords && seg.keywords.length" class="kb-doc-segment__keywords">
+                    <el-tag v-for="kw in seg.keywords" :key="kw" size="mini" type="info">{{ kw }}</el-tag>
+                  </div>
+                </article>
+              </div>
+              <div v-else-if="!segmentLoading" class="kb-doc-view__empty">
+                <p>{{ segmentKeyword ? '未找到匹配的分段' : '暂无分段数据' }}</p>
+              </div>
+              </div>
+              <pagination
+                v-show="segmentTotal > 0"
+                :total="segmentTotal"
+                :page.sync="segmentQuery.page"
+                :limit.sync="segmentQuery.limit"
+                layout="total, prev, pager, next"
+                @pagination="loadSegments"
+              />
+            </template>
+          </el-tab-pane>
+          <el-tab-pane label="原文文件" name="file">
+            <div class="kb-doc-view__file">
+              <p v-if="viewData.document">文件类型：{{ viewData.document.docType || '—' }} · 版本 {{ viewData.document.versionNo || '1.0' }}</p>
+              <el-button
+                v-if="viewData.document && viewData.document.fileUrl"
+                type="primary"
+                round
+                icon="el-icon-document"
+                @click="openOriginalFile"
+              >打开原文</el-button>
+              <p v-else class="kb-doc-view__empty">暂无原文访问地址</p>
+            </div>
+          </el-tab-pane>
+        </el-tabs>
+      </div>
+    </el-dialog>
   </div>
 </template>
 <script>
 import { listdocument, deldocument } from '@/api/kb/document/document'
-import { kbCardTone, kbDocIcon } from '@/utils/kbUi'
+import { kbCardTone, kbDocIcon, docAiIndexed, docIndexStats, docEngineError, kbId } from '@/utils/kbUi'
 import { checkPermi } from '@/utils/permission'
-import { uploadDocument, refreshParseStatus, resyncDocument, publishDocument, disableDocument } from '@/api/kb/documentBiz'
+import { uploadDocument, refreshParseStatus, resyncDocument, publishDocument, disableDocument, getDocumentView, listDocumentSegments, updateDocumentSegment } from '@/api/kb/documentBiz'
 import { getDocumentPermissionList, saveDocumentPermissions } from '@/api/kb/permission'
 import { listspace } from '@/api/kb/space/space'
 import { deptTreeSelect, listUser } from '@/api/system/user'
@@ -224,7 +369,46 @@ export default {
       uploadForm: { spaceId: null, file: null, permissionMode: 'inherit', targetIds: [] },
       permissionForm: { documentId: null, docName: '', permissionMode: 'inherit', targetIds: [] },
       deptOptions: [], roleOptions: [], userOptions: [], spaceOptions: [],
-      queryParams: { pageNum: 1, pageSize: 12, docName: undefined, parseStatus: undefined }
+      queryParams: { pageNum: 1, pageSize: 12, docName: undefined, parseStatus: undefined },
+      parsePollTimer: null,
+      openView: false,
+      viewLoading: false,
+      viewActiveTab: 'segments',
+      viewData: {},
+      viewDocumentId: null,
+      segmentList: [],
+      segmentTotal: 0,
+      segmentLoading: false,
+      segmentKeyword: '',
+      segmentQuery: { page: 1, limit: 10 },
+      editingSegmentId: null,
+      segmentEditForm: { content: '', answer: '' },
+      segmentSaving: false
+    }
+  },
+  computed: {
+    viewIndexStats() {
+      return docIndexStats(this.viewData)
+    },
+    viewWordCount() {
+      const stats = this.viewIndexStats
+      return stats && stats.wordCount != null ? stats.wordCount : null
+    },
+    viewEngineError() {
+      return docEngineError(this.viewData)
+    },
+    isViewDocAiIndexed() {
+      return docAiIndexed(this.viewData.document)
+    },
+    canEditSegments() {
+      return checkPermi(['kb:document:edit']) && this.viewData.document && this.viewData.document.canManage
+    },
+    isQaDocForm() {
+      const form = (this.viewIndexStats && this.viewIndexStats.docForm) || this.segmentDocForm
+      return form === 'qa_model'
+    },
+    segmentDocForm() {
+      return this.viewIndexStats && this.viewIndexStats.docForm
     }
   },
   created() {
@@ -233,9 +417,15 @@ export default {
       this.loadStats()
     }
   },
+  beforeDestroy() {
+    this.stopParsePolling()
+  },
   methods: {
     cardTone(index) {
       return kbCardTone(index)
+    },
+    isDocAiIndexed(doc) {
+      return docAiIndexed(doc)
     },
     docIcon(docType) {
       return kbDocIcon(docType)
@@ -341,6 +531,54 @@ export default {
         this.documentList = res.rows
         this.total = res.total
         this.loading = false
+        this.syncParsePolling()
+      })
+    },
+    syncParsePolling() {
+      const hasParsing = this.documentList.some(doc => doc.parseStatus === 'parsing' && docAiIndexed(doc))
+      if (hasParsing) {
+        this.startParsePolling()
+      } else {
+        this.stopParsePolling()
+      }
+    },
+    startParsePolling() {
+      if (this.parsePollTimer) return
+      this.parsePollTimer = setInterval(() => this.pollParsingDocuments(), 5000)
+    },
+    stopParsePolling() {
+      if (this.parsePollTimer) {
+        clearInterval(this.parsePollTimer)
+        this.parsePollTimer = null
+      }
+    },
+    pollParsingDocuments() {
+      const parsingDocs = this.documentList.filter(doc => doc.parseStatus === 'parsing' && docAiIndexed(doc))
+      if (!parsingDocs.length) {
+        this.stopParsePolling()
+        return
+      }
+      Promise.all(parsingDocs.map(doc => refreshParseStatus(doc.id).catch(() => null))).then(results => {
+        let changed = false
+        results.forEach((res, index) => {
+          if (!res || !res.data) return
+          const doc = parsingDocs[index]
+          const target = this.documentList.find(item => kbId(item.id) === kbId(doc.id))
+          if (!target) return
+          target.parseStatus = res.data.parseStatus
+          target.parseProgress = res.data.progress
+          target.parseStageLabel = res.data.stageLabel
+          target.failReason = res.data.failReason
+          if (res.data.publishStatus) target.publishStatus = res.data.publishStatus
+          changed = true
+        })
+        if (changed) {
+          const stillParsing = this.documentList.some(doc => doc.parseStatus === 'parsing')
+          if (!stillParsing) {
+            this.stopParsePolling()
+            this.loadStats()
+          }
+        }
       })
     },
     handleQuery() { this.queryParams.pageNum = 1; this.getList() },
@@ -421,7 +659,9 @@ export default {
     },
     handleRefresh(row) {
       refreshParseStatus(row.id).then(res => {
-        this.$modal.msgSuccess('解析状态：' + this.parseLabel(res.data.parseStatus))
+        const data = res.data || {}
+        const stage = data.stageLabel ? `（${data.stageLabel}` + (data.progress != null ? ` ${data.progress}%` : '') + '）' : ''
+        this.$modal.msgSuccess('解析状态：' + this.parseLabel(data.parseStatus) + stage)
         this.getList()
         this.loadStats()
       })
@@ -450,11 +690,156 @@ export default {
     handleDelete(row) {
       const ids = row && row.id ? row.id : null
       if (!ids) return
-      this.$modal.confirm('删除后需重新上传才能同步到 AI 引擎，是否继续？').then(() => deldocument(ids)).then(() => {
+      this.$modal.confirm('删除后将同步清理 AI 引擎中的文档索引，是否继续？').then(() => deldocument(ids)).then(() => {
         this.$modal.msgSuccess('删除成功')
         this.getList()
         this.loadStats()
       }).catch(() => {})
+    },
+    openViewDialog(row) {
+      if (!checkPermi(['kb:document:query'])) return
+      this.viewDocumentId = kbId(row.id)
+      this.viewActiveTab = 'segments'
+      this.segmentKeyword = ''
+      this.segmentQuery = { page: 1, limit: 10 }
+      this.openView = true
+      this.loadDocumentView()
+    },
+    resetViewDialog() {
+      this.viewData = {}
+      this.viewDocumentId = null
+      this.segmentList = []
+      this.segmentTotal = 0
+      this.segmentKeyword = ''
+      this.cancelEditSegment()
+    },
+    loadDocumentView() {
+      if (!this.viewDocumentId) return
+      this.viewLoading = true
+      getDocumentView(this.viewDocumentId).then(res => {
+        this.viewData = res.data || {}
+        this.viewLoading = false
+        if (this.isViewDocAiIndexed) {
+          this.loadSegments(1)
+          this.fillDocumentWordCountIfNeeded()
+        }
+      }).catch(err => {
+        this.viewLoading = false
+        this.$modal.msgError((err && err.msg) || '加载文档详情失败')
+        this.openView = false
+      })
+    },
+    fillDocumentWordCountIfNeeded() {
+      const stats = docIndexStats(this.viewData)
+      if (stats && stats.wordCount != null) return
+      listDocumentSegments(this.viewDocumentId, { page: 1, limit: 100 }).then(res => {
+        const segments = (res.data && res.data.segments) || []
+        if (!segments.length) return
+        const sum = segments.reduce((total, seg) => {
+          if (seg.wordCount != null) return total + Number(seg.wordCount)
+          return total + ((seg.content || '').length)
+        }, 0)
+        if (sum <= 0) return
+        const target = this.viewData.indexStats || this.viewData.dify
+        if (target) this.$set(target, 'wordCount', sum)
+      })
+    },
+    loadSegments(page) {
+      if (!this.viewDocumentId || !this.isViewDocAiIndexed) return
+      if (page) this.segmentQuery.page = page
+      this.segmentLoading = true
+      listDocumentSegments(this.viewDocumentId, {
+        page: this.segmentQuery.page,
+        limit: this.segmentQuery.limit,
+        keyword: this.segmentKeyword || undefined
+      }).then(res => {
+        const data = res.data || {}
+        this.segmentList = data.segments || []
+        this.segmentTotal = data.total || 0
+        if (data.docForm) {
+          if (this.viewData.indexStats) {
+            this.viewData.indexStats.docForm = data.docForm
+          } else if (this.viewData.dify) {
+            this.viewData.dify.docForm = data.docForm
+          }
+        }
+        this.segmentLoading = false
+      }).catch(err => {
+        this.segmentLoading = false
+        this.$modal.msgError((err && err.msg) || '加载分段失败')
+      })
+    },
+    openOriginalFile() {
+      const url = this.viewData.document && this.viewData.document.fileUrl
+      if (!url) {
+        this.$modal.msgWarning('暂无原文访问地址')
+        return
+      }
+      const fullUrl = /^https?:\/\//i.test(url) ? url : (process.env.VUE_APP_BASE_API + url)
+      window.open(fullUrl, '_blank')
+    },
+    displayWordCount(seg) {
+      return seg.wordCount != null ? seg.wordCount : ((seg.content || '').length)
+    },
+    segmentStatusLabel(seg) {
+      if (seg.enabled === false) return '已禁用'
+      if (seg.status === 'indexing') return '索引中'
+      if (seg.status === 'error') return '索引失败'
+      return '已启用'
+    },
+    segmentStatusType(seg) {
+      if (seg.enabled === false) return 'danger'
+      if (seg.status === 'indexing') return 'warning'
+      if (seg.status === 'error') return 'danger'
+      return 'success'
+    },
+    startEditSegment(seg) {
+      this.editingSegmentId = seg.id
+      this.segmentEditForm = {
+        content: seg.content || '',
+        answer: seg.answer || ''
+      }
+    },
+    cancelEditSegment() {
+      this.editingSegmentId = null
+      this.segmentEditForm = { content: '', answer: '' }
+    },
+    saveSegment(seg) {
+      const content = (this.segmentEditForm.content || '').trim()
+      if (!content) {
+        this.$modal.msgWarning('分段内容不能为空')
+        return
+      }
+      this.segmentSaving = true
+      const payload = { content }
+      if (this.isQaDocForm) {
+        payload.answer = (this.segmentEditForm.answer || '').trim()
+      }
+      if (seg.enabled === false) {
+        payload.enabled = true
+      }
+      updateDocumentSegment(this.viewDocumentId, seg.id, payload).then(res => {
+        const updated = (res.data && res.data.segment) || {}
+        seg.content = updated.content != null ? updated.content : content
+        seg.answer = updated.answer != null ? updated.answer : payload.answer
+        seg.wordCount = updated.wordCount
+        seg.tokens = updated.tokens
+        seg.enabled = updated.enabled != null ? updated.enabled : true
+        seg.status = updated.status || seg.status
+        this.$modal.msgSuccess('分段已保存，正在重新索引')
+        this.cancelEditSegment()
+      }).finally(() => { this.segmentSaving = false })
+    },
+    toggleSegmentEnabled(seg, enabled) {
+      const previous = !enabled
+      updateDocumentSegment(this.viewDocumentId, seg.id, { enabled }).then(res => {
+        const updated = (res.data && res.data.segment) || {}
+        seg.enabled = updated.enabled != null ? updated.enabled : enabled
+        seg.status = updated.status || seg.status
+        this.$modal.msgSuccess(enabled ? '分段已启用' : '分段已禁用')
+      }).catch(() => {
+        seg.enabled = previous
+      })
     }
   }
 }
@@ -469,5 +854,138 @@ export default {
 .upload-doc-form .el-upload__tip {
   margin-top: 4px;
   line-height: 1.5;
+}
+.kb-list-card__progress {
+  margin: 8px 0 4px;
+}
+.kb-list-card__title--link {
+  cursor: pointer;
+}
+.kb-list-card__title--link:hover {
+  color: #2563eb;
+}
+.kb-doc-view__summary {
+  margin-bottom: 16px;
+}
+.kb-doc-view__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.kb-doc-view__stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.kb-doc-view__stat {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e5e7eb;
+}
+.kb-doc-view__stat strong {
+  display: block;
+  font-size: 20px;
+  color: #111827;
+  margin-bottom: 4px;
+}
+.kb-doc-view__stat span {
+  font-size: 12px;
+  color: #6b7280;
+}
+.kb-doc-view__meta {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+.kb-doc-view__alert {
+  margin-top: 12px;
+}
+.kb-doc-view__toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.kb-doc-view__toolbar .el-input {
+  max-width: 320px;
+}
+.kb-doc-view__segments {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 52vh;
+  overflow: auto;
+  padding-right: 4px;
+}
+.kb-doc-segment {
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fff;
+}
+.kb-doc-segment.is-editing {
+  border-color: #93c5fd;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+}
+.kb-doc-segment__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.kb-doc-segment__actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kb-doc-segment__editor {
+  margin-bottom: 10px;
+}
+.kb-doc-segment__editor ::v-deep textarea {
+  font-family: inherit;
+  line-height: 1.7;
+}
+.kb-doc-segment__pos {
+  font-weight: 600;
+  color: #2563eb;
+}
+.kb-doc-segment__content {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #374151;
+}
+.kb-doc-segment__answer {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #4b5563;
+}
+.kb-doc-segment__keywords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.kb-doc-view__empty {
+  padding: 28px 0;
+  text-align: center;
+  color: #9ca3af;
+}
+.kb-doc-view__file {
+  padding: 12px 0;
 }
 </style>

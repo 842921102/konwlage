@@ -8,6 +8,7 @@ import com.ruoyi.kb.dify.util.DifyUtils;
 import com.ruoyi.kb.system.domain.KbStorageConfig;
 import com.ruoyi.kb.system.mapper.KbStorageConfigMapper;
 import com.ruoyi.kb.system.service.IKbStorageConfigService;
+import com.ruoyi.kb.system.storage.TencentCosStorageHelper;
 
 @Service
 public class KbStorageConfigServiceImpl implements IKbStorageConfigService {
@@ -23,6 +24,7 @@ public class KbStorageConfigServiceImpl implements IKbStorageConfigService {
             config.setLocalPath("/upload");
             config.setMaxFileSize(52428800L);
             config.setAllowFileTypes("pdf,docx,txt,md");
+            config.setCosPathPrefix("knowl/");
             config.setStatus("0");
         }
         return config;
@@ -47,7 +49,11 @@ public class KbStorageConfigServiceImpl implements IKbStorageConfigService {
 
     @Override
     public boolean testConnection(KbStorageConfig config) {
-        if ("minio".equals(config.getStorageType())) {
+        mergeSecretsForTest(config);
+        if ("cos".equalsIgnoreCase(config.getStorageType())) {
+            return TencentCosStorageHelper.testConnection(config);
+        }
+        if ("minio".equalsIgnoreCase(config.getStorageType())) {
             return StringUtils.isNotEmpty(config.getMinioEndpoint()) && StringUtils.isNotEmpty(config.getMinioBucket());
         }
         File dir = new File(StringUtils.isNotEmpty(config.getLocalPath()) ? config.getLocalPath() : "/upload");
@@ -66,6 +72,11 @@ public class KbStorageConfigServiceImpl implements IKbStorageConfigService {
         masked.setMinioBucket(config.getMinioBucket());
         masked.setMinioAccessKey(DifyUtils.maskApiKey(config.getMinioAccessKey()));
         masked.setMinioSecretKey(DifyUtils.maskApiKey(config.getMinioSecretKey()));
+        masked.setCosSecretId(DifyUtils.maskApiKey(config.getCosSecretId()));
+        masked.setCosSecretKey(DifyUtils.maskApiKey(config.getCosSecretKey()));
+        masked.setCosRegion(config.getCosRegion());
+        masked.setCosBucket(config.getCosBucket());
+        masked.setCosPathPrefix(config.getCosPathPrefix());
         masked.setMaxFileSize(config.getMaxFileSize());
         masked.setAllowFileTypes(config.getAllowFileTypes());
         masked.setStatus(config.getStatus());
@@ -87,5 +98,21 @@ public class KbStorageConfigServiceImpl implements IKbStorageConfigService {
         if (StringUtils.isEmpty(incoming.getMinioSecretKey()) || incoming.getMinioSecretKey().contains("****")) {
             incoming.setMinioSecretKey(old.getMinioSecretKey());
         }
+        if (StringUtils.isEmpty(incoming.getCosSecretId()) || incoming.getCosSecretId().contains("****")) {
+            incoming.setCosSecretId(old.getCosSecretId());
+        }
+        if (StringUtils.isEmpty(incoming.getCosSecretKey()) || incoming.getCosSecretKey().contains("****")) {
+            incoming.setCosSecretKey(old.getCosSecretKey());
+        }
+    }
+
+    private void mergeSecretsForTest(KbStorageConfig config) {
+        if (config.getId() == null) {
+            KbStorageConfig active = storageConfigMapper.selectActiveKbStorageConfig();
+            if (active != null) {
+                config.setId(active.getId());
+            }
+        }
+        preserveSecretsOnUpdate(config);
     }
 }

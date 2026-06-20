@@ -193,9 +193,7 @@ export default {
   }
 
   .kb-top-nav__menu-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    display: none;
   }
 
   .kb-top-nav__brand-text {

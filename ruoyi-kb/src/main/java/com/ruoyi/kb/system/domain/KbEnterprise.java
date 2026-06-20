@@ -33,6 +33,9 @@ public class KbEnterprise extends BaseEntity {
     private String themeColor;
     private String homeDesc;
 
+    /** 登录页底部说明 */
+    private String loginFooterTip;
+
     @Excel(name = "部署类型")
     private String deploymentType;
 
@@ -65,6 +68,8 @@ public class KbEnterprise extends BaseEntity {
     public void setThemeColor(String themeColor) { this.themeColor = themeColor; }
     public String getHomeDesc() { return homeDesc; }
     public void setHomeDesc(String homeDesc) { this.homeDesc = homeDesc; }
+    public String getLoginFooterTip() { return loginFooterTip; }
+    public void setLoginFooterTip(String loginFooterTip) { this.loginFooterTip = loginFooterTip; }
     public String getDeploymentType() { return deploymentType; }
     public void setDeploymentType(String deploymentType) { this.deploymentType = deploymentType; }
     public String getStatus() { return status; }

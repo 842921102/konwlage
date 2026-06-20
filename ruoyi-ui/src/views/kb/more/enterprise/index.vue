@@ -12,6 +12,12 @@
         <el-form-item label="联系人"><el-input v-model="form.contactName" /></el-form-item>
         <el-form-item label="联系电话"><el-input v-model="form.contactPhone" /></el-form-item>
         <el-form-item label="系统名称"><el-input v-model="form.systemName" /></el-form-item>
+        <el-form-item label="登录页底部说明">
+          <el-input v-model="form.loginFooterTip" type="textarea" :rows="2" placeholder="显示在登录页底部，如数据安全与部署说明" />
+        </el-form-item>
+        <el-form-item label="版权信息">
+          <el-input v-model="form.copyrightInfo" placeholder="如 © 2026 某某公司 All Rights Reserved" />
+        </el-form-item>
         <el-form-item label="企业 Logo">
           <el-input v-model="form.logoUrl" placeholder="Logo 地址，或通过上传获取" />
           <el-upload class="mt8" :action="uploadUrl" :headers="headers" :show-file-list="false" :on-success="handleLogoSuccess">
@@ -50,7 +56,16 @@ export default {
     }
   },
   created() {
-    getEnterpriseInfo().then(res => { this.form = res.data || {}; this.loading = false })
+    getEnterpriseInfo().then(res => {
+      this.form = res.data || {}
+      if (!this.form.loginFooterTip) {
+        this.form.loginFooterTip = '企业资料保存在客户自己的服务器环境中，平台方不托管客户业务资料。'
+      }
+      if (!this.form.copyrightInfo) {
+        this.form.copyrightInfo = '© 2026 企业知识库系统 All Rights Reserved'
+      }
+      this.loading = false
+    })
   },
   methods: {
     handleLogoSuccess(res) {

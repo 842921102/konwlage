@@ -33,7 +33,7 @@ public class KbIssueHandleServiceImpl implements IKbIssueHandleService {
     public KbIssue handleIssue(Long issueId, Map<String, Object> body, Long userId, String username) {
         KbIssue issue = issueMapper.selectKbIssueById(issueId);
         if (issue == null) {
-            throw new IllegalArgumentException("issue not found");
+            throw new IllegalArgumentException("反馈工单不存在");
         }
         String handleType = body.get("handleType") != null ? body.get("handleType").toString() : "process";
         String handleContent = body.get("handleContent") != null ? body.get("handleContent").toString() : "";
@@ -66,7 +66,7 @@ public class KbIssueHandleServiceImpl implements IKbIssueHandleService {
             issue.setRelatedFaqId(faq.getId());
             record.setRelatedFaqId(faq.getId());
             issue.setStatus("resolved");
-            issue.setHandleResult(StringUtils.isNotEmpty(handleContent) ? handleContent : "FAQ created");
+            issue.setHandleResult(StringUtils.isNotEmpty(handleContent) ? handleContent : "已创建 FAQ");
         } else if ("resolve".equals(handleType)) {
             issue.setStatus("resolved");
             issue.setHandleResult(handleContent);
@@ -91,8 +91,8 @@ public class KbIssueHandleServiceImpl implements IKbIssueHandleService {
     @Override
     public KbIssue createFromSearchNoResult(Long userId, String username, String keyword, Long spaceId) {
         KbIssue issue = new KbIssue();
-        issue.setIssueTitle("search no result: " + StringUtils.substring(keyword, 0, 100));
-        issue.setIssueContent("keyword=" + keyword);
+        issue.setIssueTitle("搜索无结果：" + StringUtils.substring(keyword, 0, 100));
+        issue.setIssueContent("搜索关键词：" + keyword);
         issue.setSourceType("search_no_result");
         issue.setSpaceId(spaceId);
         issue.setOwnerUserId(userId);

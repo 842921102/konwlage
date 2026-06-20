@@ -9,6 +9,11 @@
         <result property="minioBucket" column="minio_bucket"/>
         <result property="minioAccessKey" column="minio_access_key"/>
         <result property="minioSecretKey" column="minio_secret_key"/>
+        <result property="cosSecretId" column="cos_secret_id"/>
+        <result property="cosSecretKey" column="cos_secret_key"/>
+        <result property="cosRegion" column="cos_region"/>
+        <result property="cosBucket" column="cos_bucket"/>
+        <result property="cosPathPrefix" column="cos_path_prefix"/>
         <result property="maxFileSize" column="max_file_size"/>
         <result property="allowFileTypes" column="allow_file_types"/>
         <result property="status" column="status"/>
@@ -18,12 +23,12 @@
         <result property="updateBy" column="update_by"/>
         <result property="updateTime" column="update_time"/>
     </resultMap>
-    <sql id="selectVo">select id, storage_type, local_path, minio_endpoint, minio_bucket, minio_access_key, minio_secret_key, max_file_size, allow_file_types, status, remark, create_by, create_time, update_by, update_time from kb_storage_config</sql>
+    <sql id="selectVo">select id, storage_type, local_path, minio_endpoint, minio_bucket, minio_access_key, minio_secret_key, cos_secret_id, cos_secret_key, cos_region, cos_bucket, cos_path_prefix, max_file_size, allow_file_types, status, remark, create_by, create_time, update_by, update_time from kb_storage_config</sql>
     <select id="selectKbStorageConfigById" resultMap="KbStorageConfigResult"><include refid="selectVo"/> where id = #{id}</select>
     <select id="selectActiveKbStorageConfig" resultMap="KbStorageConfigResult"><include refid="selectVo"/> where status = '0' order by id asc limit 1</select>
     <insert id="insertKbStorageConfig" useGeneratedKeys="true" keyProperty="id">
-        insert into kb_storage_config (storage_type, local_path, minio_endpoint, minio_bucket, minio_access_key, minio_secret_key, max_file_size, allow_file_types, status, remark, create_by, create_time)
-        values (#{storageType}, #{localPath}, #{minioEndpoint}, #{minioBucket}, #{minioAccessKey}, #{minioSecretKey}, #{maxFileSize}, #{allowFileTypes}, #{status}, #{remark}, #{createBy}, sysdate())
+        insert into kb_storage_config (storage_type, local_path, minio_endpoint, minio_bucket, minio_access_key, minio_secret_key, cos_secret_id, cos_secret_key, cos_region, cos_bucket, cos_path_prefix, max_file_size, allow_file_types, status, remark, create_by, create_time)
+        values (#{storageType}, #{localPath}, #{minioEndpoint}, #{minioBucket}, #{minioAccessKey}, #{minioSecretKey}, #{cosSecretId}, #{cosSecretKey}, #{cosRegion}, #{cosBucket}, #{cosPathPrefix}, #{maxFileSize}, #{allowFileTypes}, #{status}, #{remark}, #{createBy}, sysdate())
     </insert>
     <update id="updateKbStorageConfig">
         update kb_storage_config
@@ -34,6 +39,11 @@
             <if test="minioBucket != null">minio_bucket = #{minioBucket},</if>
             <if test="minioAccessKey != null">minio_access_key = #{minioAccessKey},</if>
             <if test="minioSecretKey != null">minio_secret_key = #{minioSecretKey},</if>
+            <if test="cosSecretId != null">cos_secret_id = #{cosSecretId},</if>
+            <if test="cosSecretKey != null">cos_secret_key = #{cosSecretKey},</if>
+            <if test="cosRegion != null">cos_region = #{cosRegion},</if>
+            <if test="cosBucket != null">cos_bucket = #{cosBucket},</if>
+            <if test="cosPathPrefix != null">cos_path_prefix = #{cosPathPrefix},</if>
             <if test="maxFileSize != null">max_file_size = #{maxFileSize},</if>
             <if test="allowFileTypes != null">allow_file_types = #{allowFileTypes},</if>
             <if test="status != null">status = #{status},</if>

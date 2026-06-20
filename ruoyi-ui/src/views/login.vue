@@ -11,8 +11,8 @@
     </div>
 
     <footer class="kb-login-footer">
-      <p class="kb-login-footer__privacy">企业资料保存在客户自己的服务器环境中，平台方不托管客户业务资料。</p>
-      <p class="kb-login-footer__copy">© 2026 企业知识库系统 All Rights Reserved</p>
+      <p v-if="footerTip" class="kb-login-footer__privacy">{{ footerTip }}</p>
+      <p v-if="copyrightText" class="kb-login-footer__copy">{{ copyrightText }}</p>
     </footer>
   </div>
 </template>
@@ -20,14 +20,23 @@
 <script>
 import ProductIntro from './login/components/ProductIntro.vue'
 import AccountLogin from './login/components/AdminLogin.vue'
+import { getEnterprisePublic } from '@/api/kb/system/enterprise'
+
+const DEFAULT_FOOTER_TIP = '企业资料保存在客户自己的服务器环境中，平台方不托管客户业务资料。'
+const DEFAULT_COPYRIGHT = '© 2026 企业知识库系统 All Rights Reserved'
 
 export default {
   name: 'Login',
   components: { ProductIntro, AccountLogin },
   data() {
     return {
-      redirect: undefined
+      redirect: undefined,
+      footerTip: DEFAULT_FOOTER_TIP,
+      copyrightText: DEFAULT_COPYRIGHT
     }
+  },
+  created() {
+    this.loadBranding()
   },
   watch: {
     $route: {
@@ -35,6 +44,15 @@ export default {
         this.redirect = route.query && route.query.redirect
       },
       immediate: true
+    }
+  },
+  methods: {
+    loadBranding() {
+      getEnterprisePublic().then(res => {
+        const data = res.data || {}
+        this.footerTip = data.loginFooterTip || DEFAULT_FOOTER_TIP
+        this.copyrightText = data.copyrightInfo || DEFAULT_COPYRIGHT
+      }).catch(() => {})
     }
   }
 }

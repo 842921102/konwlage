@@ -250,7 +250,7 @@ export default {
     showSyncStatus(row) {
       const msg = [
         `同步状态：${this.syncLabel(row.syncStatus)}`,
-        `Dataset ID：${row.difyDatasetId || '无'}`,
+        `知识库编号：${row.id || '无'}`,
         `同步时间：${row.syncTime || '无'}`,
         row.syncError ? `失败原因：${row.syncError}` : ''
       ].filter(Boolean).join('\n')

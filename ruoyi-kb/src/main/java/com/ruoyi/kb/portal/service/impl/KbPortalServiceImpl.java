@@ -19,10 +19,12 @@ import com.ruoyi.kb.permission.service.KbSpacePermissionService;
 import com.ruoyi.kb.portal.mapper.KbPortalMapper;
 import com.ruoyi.kb.portal.service.IKbQuestionRecommendService;
 import com.ruoyi.kb.portal.service.IKbPortalService;
+import com.ruoyi.kb.system.storage.IKbFileStorageService;
 import com.ruoyi.kb.qa.domain.KbChatSession;
 import com.ruoyi.kb.qa.service.IKbChatService;
 import com.ruoyi.kb.system.domain.KbEnterprise;
 import com.ruoyi.kb.system.mapper.KbEnterpriseMapper;
+import com.ruoyi.kb.system.storage.IKbFileStorageService;
 import jakarta.servlet.http.HttpServletRequest;
 
 @Service
@@ -45,6 +47,8 @@ public class KbPortalServiceImpl implements IKbPortalService {
     private IKbIssueHandleService issueHandleService;
     @Autowired
     private IKbQuestionRecommendService questionRecommendService;
+    @Autowired
+    private IKbFileStorageService fileStorageService;
     @Autowired
     private KbAnalysisService analysisService;
 
@@ -166,6 +170,7 @@ public class KbPortalServiceImpl implements IKbPortalService {
         Long deptId = null;
         try { deptId = SecurityUtils.getDeptId(); } catch (Exception ignored) {}
         auditService.logDocumentAccess("document_view", doc.getId(), doc.getDocName(), userId, username, deptId, request);
+        doc.setFileUrl(fileStorageService.getAccessUrl(doc.getFileUrl()));
         return doc;
     }
 
@@ -181,6 +186,7 @@ public class KbPortalServiceImpl implements IKbPortalService {
         Long deptId = null;
         try { deptId = SecurityUtils.getDeptId(); } catch (Exception ignored) {}
         auditService.logDocumentAccess("document_download", doc.getId(), doc.getDocName(), userId, username, deptId, request);
+        doc.setFileUrl(fileStorageService.getAccessUrl(doc.getFileUrl()));
         return doc;
     }
 

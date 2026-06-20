@@ -23,22 +23,39 @@
         </div>
       </div>
     </header>
-    <main class="kb-portal-main">
+    <kb-knowledge-mobile-nav v-if="showKnowledgeMobileNav" />
+    <kb-feedback-mobile-nav v-if="showFeedbackMobileNav" />
+    <main class="kb-portal-main" :class="{ 'kb-portal-main--subnav': showSubMobileNav }">
       <router-view />
     </main>
+    <kb-bottom-nav />
   </div>
 </template>
 
 <script>
 import { mapGetters } from 'vuex'
 import KbTopNav from './components/KbTopNav'
+import KbBottomNav from './components/KbBottomNav'
+import KbKnowledgeMobileNav from './components/KbKnowledgeMobileNav'
+import KbFeedbackMobileNav from './components/KbFeedbackMobileNav'
 import Screenfull from '@/components/Screenfull'
 
 export default {
   name: 'KbPortalLayout',
-  components: { KbTopNav, Screenfull },
+  components: { KbTopNav, KbBottomNav, KbKnowledgeMobileNav, KbFeedbackMobileNav, Screenfull },
   computed: {
-    ...mapGetters(['avatar', 'nickName'])
+    ...mapGetters(['avatar', 'nickName']),
+    showKnowledgeMobileNav() {
+      const path = this.$route.path || ''
+      return path === '/kb/knowledge' || path.startsWith('/kb/knowledge/')
+    },
+    showFeedbackMobileNav() {
+      const path = this.$route.path || ''
+      return path === '/kb/feedback' || path.startsWith('/kb/feedback/')
+    },
+    showSubMobileNav() {
+      return this.showKnowledgeMobileNav || this.showFeedbackMobileNav
+    }
   },
   methods: {
     handleCommand(command) {
@@ -62,6 +79,13 @@ export default {
 .kb-portal-layout {
   min-height: 100vh;
   background: #fafbfc;
+  --kb-bottom-nav-height: 0px;
+}
+
+@media (max-width: 768px) {
+  .kb-portal-layout {
+    --kb-bottom-nav-height: 56px;
+  }
 }
 
 .kb-portal-header {
@@ -126,6 +150,12 @@ export default {
 
 .kb-portal-main {
   min-height: calc(100vh - 57px);
+  padding-bottom: calc(var(--kb-bottom-nav-height) + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+}
+
+.kb-portal-main--subnav {
+  padding-top: 0;
 }
 
 @media (max-width: 768px) {
@@ -156,7 +186,7 @@ export default {
   }
 
   .kb-portal-main {
-    min-height: calc(100vh - 53px);
+    min-height: calc(100vh - 53px - var(--kb-bottom-nav-height) - env(safe-area-inset-bottom, 0px));
   }
 }
 </style>
