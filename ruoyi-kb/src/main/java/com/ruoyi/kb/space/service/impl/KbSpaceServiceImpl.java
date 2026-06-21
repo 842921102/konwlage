@@ -58,6 +58,22 @@ public class KbSpaceServiceImpl implements IKbSpaceService {
     }
 
     @Override
+    public List<KbSpace> selectKbSpaceListForUpload(Long userId, KbSpace q) {
+        if (permissionService.isEnterpriseAdmin(userId)) {
+            return kbSpaceMapper.selectKbSpaceList(q);
+        }
+        List<Long> ids = permissionService.getUserUploadableSpaceIds(userId);
+        List<KbSpace> all = kbSpaceMapper.selectKbSpaceList(q);
+        List<KbSpace> filtered = new ArrayList<>();
+        for (KbSpace space : all) {
+            if (ids.contains(space.getId())) {
+                filtered.add(space);
+            }
+        }
+        return filtered;
+    }
+
+    @Override
     public int insertKbSpace(KbSpace entity) {
         if (entity.getSyncStatus() == null) {
             entity.setSyncStatus("none");
@@ -66,7 +82,7 @@ public class KbSpaceServiceImpl implements IKbSpaceService {
             entity.setStatus("0");
         }
         if (entity.getVisibleScope() == null) {
-            entity.setVisibleScope("user");
+            entity.setVisibleScope("all");
         }
         return kbSpaceMapper.insertKbSpace(entity);
     }

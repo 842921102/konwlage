@@ -109,6 +109,17 @@
         <el-form-item label="空间名称" prop="spaceName"><el-input v-model="form.spaceName" placeholder="请输入空间名称"/></el-form-item>
         <el-form-item label="空间编码" prop="spaceCode"><el-input v-model="form.spaceCode" placeholder="请输入空间编码"/></el-form-item>
         <el-form-item label="空间描述" prop="spaceDesc"><el-input v-model="form.spaceDesc" type="textarea" placeholder="请输入空间描述"/></el-form-item>
+        <el-form-item label="可见范围" prop="visibleScope">
+          <el-select v-model="form.visibleScope" placeholder="请选择可见范围" style="width:100%">
+            <el-option
+              v-for="dict in dict.type.kb_visible_scope"
+              :key="dict.value"
+              :label="dict.label"
+              :value="dict.value"
+            />
+          </el-select>
+          <p class="form-tip">「全部可见」：拥有知识空间菜单权限的角色均可查看；按部门/角色/用户时需另行配置空间权限。</p>
+        </el-form-item>
         <el-form-item v-if="!form.id" label="同步创建知识库">
           <el-switch v-model="form.syncDify" active-text="是" inactive-text="否" />
         </el-form-item>
@@ -130,6 +141,7 @@ import { listdocument } from '@/api/kb/document/document'
 
 export default {
   name: 'KbKnowledgeSpace',
+  dicts: ['kb_visible_scope'],
   data() {
     return {
       loading: true,
@@ -205,7 +217,7 @@ export default {
       this.reset()
     },
     reset() {
-      this.form = { syncDify: true, status: '0' }
+      this.form = { syncDify: true, status: '0', visibleScope: 'all' }
       this.resetForm('form')
     },
     handleQuery() {
@@ -273,3 +285,11 @@ export default {
   }
 }
 </script>
+<style scoped>
+.form-tip {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #9ca3af;
+}
+</style>

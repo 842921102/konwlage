@@ -42,6 +42,15 @@ nbdist/
 *.xml.versionsBackup
 *.swp
 
+# 部署配置（含密码，勿提交）
+deploy/ssh-check.env
+deploy/baota.env
+
+# 本地运行产物
+logs/
+ruoyi-admin/uploadPath/
+.DS_Store
+
 !*/build/*.java
 !*/build/*.html
 !*/build/*.xml

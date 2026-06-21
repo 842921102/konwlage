@@ -65,7 +65,11 @@ export default {
         { title: '文档管理', path: '/kb/knowledge/document', desc: '上传、检索、发布与维护企业文档', icon: 'el-icon-document', tone: 'indigo' },
         { title: '文档审核', path: '/kb/knowledge/audit', desc: '处理待审核文档，控制知识上线质量', icon: 'el-icon-s-check', tone: 'amber' },
         { title: 'FAQ 管理', path: '/kb/knowledge/faq', desc: '维护高频问答，提升 AI 命中准确率', icon: 'el-icon-question', tone: 'green' },
-        { title: '标签分类', path: '/kb/knowledge/tag', desc: '统一标签体系，便于检索与归档', icon: 'el-icon-collection-tag', tone: 'violet' }
+        { title: '标签分类', path: '/kb/knowledge/tag', desc: '统一标签体系，便于检索与归档', icon: 'el-icon-collection-tag', tone: 'violet' },
+        { title: '过期文档', path: '/kb/knowledge/expired', desc: '查看并处理已过期的知识文档', icon: 'el-icon-time', tone: 'rose' },
+        { title: '回收站', path: '/kb/knowledge/recycle', desc: '恢复或彻底删除已移除文档', icon: 'el-icon-delete', tone: 'slate' },
+        { title: '解析任务', path: '/kb/knowledge/parseTask', desc: '跟踪文档解析与向量化进度', icon: 'el-icon-loading', tone: 'cyan' },
+        { title: '发布记录', path: '/kb/knowledge/publishRecord', desc: '文档发布与审核历史记录', icon: 'el-icon-upload2', tone: 'teal' }
       ],
       recentDocs: [],
       recentLoading: true

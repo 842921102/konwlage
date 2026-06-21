@@ -282,13 +282,6 @@ public class DocumentPermissionService {
 
     private Set<Long> resolveRoleIds(Long userId) {
         Set<Long> roleIds = new HashSet<>();
-        try {
-            if (userId.equals(SecurityUtils.getUserId()) && SecurityUtils.getLoginUser().getUser().getRoles() != null) {
-                SecurityUtils.getLoginUser().getUser().getRoles().forEach(r -> roleIds.add(r.getRoleId()));
-                return roleIds;
-            }
-        } catch (Exception ignored) {
-        }
         List<Long> dbRoles = permissionUserMapper.selectRoleIdsByUserId(userId);
         if (dbRoles != null) {
             roleIds.addAll(dbRoles);

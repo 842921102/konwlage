@@ -6,6 +6,7 @@ public interface IKbSpaceService {
     KbSpace selectKbSpaceById(Long id);
     List<KbSpace> selectKbSpaceList(KbSpace query);
     List<KbSpace> selectKbSpaceListForUser(Long userId, KbSpace query);
+    List<KbSpace> selectKbSpaceListForUpload(Long userId, KbSpace query);
     int insertKbSpace(KbSpace entity);
     int insertKbSpaceWithDify(KbSpace entity, boolean syncDify);
     int updateKbSpace(KbSpace entity);

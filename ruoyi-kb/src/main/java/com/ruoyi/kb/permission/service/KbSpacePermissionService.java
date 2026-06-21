@@ -10,15 +10,11 @@ import java.util.List;
 
 import java.util.Set;
 
-import java.util.stream.Collectors;
-
 import org.springframework.beans.factory.annotation.Autowired;
 
 import org.springframework.stereotype.Service;
 
 import org.springframework.transaction.annotation.Transactional;
-
-import com.ruoyi.common.core.domain.entity.SysRole;
 
 import com.ruoyi.common.utils.SecurityUtils;
 
@@ -38,11 +34,17 @@ import com.ruoyi.kb.space.mapper.KbSpaceMapper;
 
 import com.ruoyi.kb.space.mapper.KbSpacePermissionMapper;
 
+import com.ruoyi.system.service.ISysMenuService;
+
 
 
 @Service
 
 public class KbSpacePermissionService {
+
+    private static final String DOCUMENT_ADD_PERM = "kb:document:add";
+
+    private static final String SPACE_LIST_PERM = "kb:space:list";
 
     @Autowired
 
@@ -59,6 +61,10 @@ public class KbSpacePermissionService {
     @Autowired
 
     private KbAuditService auditService;
+
+    @Autowired
+
+    private ISysMenuService menuService;
 
 
 
@@ -80,7 +86,13 @@ public class KbSpacePermissionService {
 
     public boolean canUpload(Long userId, Long spaceId) {
 
-        return checkAction(userId, spaceId, "upload");
+        if (checkAction(userId, spaceId, "upload")) {
+
+            return true;
+
+        }
+
+        return hasMenuPerm(userId, DOCUMENT_ADD_PERM) && canView(userId, spaceId);
 
     }
 
@@ -161,6 +173,32 @@ public class KbSpacePermissionService {
         for (KbSpace space : all) {
 
             if (canAsk(userId, space.getId())) {
+
+                ids.add(space.getId());
+
+            }
+
+        }
+
+        return ids;
+
+    }
+
+
+
+    public List<Long> getUserUploadableSpaceIds(Long userId) {
+
+        KbSpace query = new KbSpace();
+
+        query.setStatus("0");
+
+        List<KbSpace> all = spaceMapper.selectKbSpaceList(query);
+
+        List<Long> ids = new ArrayList<>();
+
+        for (KbSpace space : all) {
+
+            if (canUpload(userId, space.getId())) {
 
                 ids.add(space.getId());
 
@@ -376,6 +414,14 @@ public class KbSpacePermissionService {
 
             }
 
+            if (("view".equals(action) || "ask".equals(action))
+                && "all".equals(space.getVisibleScope())
+                && hasMenuPerm(userId, SPACE_LIST_PERM)) {
+
+                return true;
+
+            }
+
             return false;
 
         }
@@ -508,26 +554,6 @@ public class KbSpacePermissionService {
 
         Set<Long> roleIds = new HashSet<>();
 
-        try {
-
-            if (userId.equals(SecurityUtils.getUserId())) {
-
-                List<SysRole> roles = SecurityUtils.getLoginUser().getUser().getRoles();
-
-                if (roles != null) {
-
-                    roleIds.addAll(roles.stream().map(SysRole::getRoleId).collect(Collectors.toSet()));
-
-                }
-
-                return roleIds;
-
-            }
-
-        } catch (Exception ignored) {
-
-        }
-
         List<Long> dbRoles = permissionUserMapper.selectRoleIdsByUserId(userId);
 
         if (dbRoles != null) {
@@ -537,6 +563,34 @@ public class KbSpacePermissionService {
         }
 
         return roleIds;
+
+    }
+
+
+
+    private boolean hasMenuPerm(Long userId, String perm) {
+
+        try {
+
+            if (userId.equals(SecurityUtils.getUserId())) {
+
+                Set<String> perms = SecurityUtils.getLoginUser().getPermissions();
+
+                if (perms != null && (perms.contains(perm) || perms.contains("*:*:*"))) {
+
+                    return true;
+
+                }
+
+            }
+
+        } catch (Exception ignored) {
+
+        }
+
+        Set<String> perms = menuService.selectMenuPermsByUserId(userId);
+
+        return perms != null && (perms.contains(perm) || perms.contains("*:*:*"));
 
     }
 

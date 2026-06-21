@@ -28,6 +28,15 @@ public class KbSpaceController extends BaseController {
         return getDataTable(service.selectKbSpaceListForUser(getUserId(), query));
     }
 
+    @GetMapping("/uploadable")
+    public AjaxResult uploadable(KbSpace query) {
+        if (query == null) {
+            query = new KbSpace();
+        }
+        query.setStatus("0");
+        return success(service.selectKbSpaceListForUpload(getUserId(), query));
+    }
+
     @GetMapping("/accessible")
     public AjaxResult accessible() {
         return success(service.listAccessibleSpacesWithMeta(getUserId()));

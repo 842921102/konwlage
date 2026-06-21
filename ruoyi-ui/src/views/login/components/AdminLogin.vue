@@ -33,6 +33,12 @@
       </el-button>
     </el-form>
 
+    <div class="test-account-tip">
+      <span class="test-account-tip__label">测试登录账号</span>
+      <p class="test-account-tip__row">登录账号：<strong>test</strong></p>
+      <p class="test-account-tip__row">登录密码：<strong>123456</strong></p>
+    </div>
+
     <p class="login-tip">没有账号？请联系企业管理员开通权限。</p>
   </div>
 </template>
@@ -201,8 +207,39 @@ export default {
   font-weight: 600;
 }
 
+.test-account-tip {
+  margin-top: 20px;
+  padding: 12px 14px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: 10px;
+}
+
+.test-account-tip__label {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 2px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #0369a1;
+  background: #e0f2fe;
+  border-radius: 6px;
+}
+
+.test-account-tip__row {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: #334155;
+
+  strong {
+    color: #0f172a;
+    font-weight: 600;
+  }
+}
+
 .login-tip {
-  margin: 20px 0 0;
+  margin: 16px 0 0;
   font-size: 13px;
   color: #9ca3af;
   text-align: center;

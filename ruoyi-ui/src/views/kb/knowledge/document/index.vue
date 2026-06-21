@@ -352,7 +352,7 @@ import { kbCardTone, kbDocIcon, docAiIndexed, docIndexStats, docEngineError, kbI
 import { checkPermi } from '@/utils/permission'
 import { uploadDocument, refreshParseStatus, resyncDocument, publishDocument, disableDocument, getDocumentView, listDocumentSegments, updateDocumentSegment } from '@/api/kb/documentBiz'
 import { getDocumentPermissionList, saveDocumentPermissions } from '@/api/kb/permission'
-import { listspace } from '@/api/kb/space/space'
+import { listUploadableSpaces } from '@/api/kb/space/space'
 import { deptTreeSelect, listUser } from '@/api/system/user'
 import { listRole } from '@/api/system/role'
 import Treeselect from '@riophae/vue-treeselect'
@@ -481,8 +481,11 @@ export default {
     },
     loadSpaceOptions() {
       if (!checkPermi(['kb:space:list'])) return
-      listspace({ pageNum: 1, pageSize: 200, status: '0' }).then(res => {
-        this.spaceOptions = res.rows || []
+      listUploadableSpaces({ status: '0' }).then(res => {
+        this.spaceOptions = res.data || []
+        if (!this.spaceOptions.length) {
+          this.$modal.msgWarning('当前账号暂无可上传的知识空间，请联系管理员在「空间权限」中勾选「上传」，或为角色分配「文档新增」权限')
+        }
       })
     },
     onUploadPermissionModeChange() {

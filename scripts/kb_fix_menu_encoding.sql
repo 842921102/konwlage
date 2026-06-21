@@ -76,6 +76,25 @@ UPDATE sys_menu SET menu_name = '存储查询' WHERE menu_id = 3092;
 UPDATE sys_menu SET menu_name = '升级查询' WHERE menu_id = 3093;
 UPDATE sys_menu SET menu_name = '授权编辑' WHERE menu_id = 3094;
 
+-- 修复扩展菜单乱码（kb_portal_extended_menus.sql 误用 \\u 转义导致）
+UPDATE sys_menu SET menu_name = 'AI 问答' WHERE menu_id = 2103;
+UPDATE sys_menu SET menu_name = '历史会话' WHERE menu_id = 2104;
+UPDATE sys_menu SET menu_name = '我的提问' WHERE menu_id = 2105;
+UPDATE sys_menu SET menu_name = '我的收藏' WHERE menu_id = 2106;
+UPDATE sys_menu SET menu_name = '过期文档' WHERE menu_id = 2116;
+UPDATE sys_menu SET menu_name = '回收站' WHERE menu_id = 2117;
+UPDATE sys_menu SET menu_name = '解析任务' WHERE menu_id = 2146;
+UPDATE sys_menu SET menu_name = '发布记录' WHERE menu_id = 2147;
+UPDATE sys_menu SET menu_name = '下载日志' WHERE menu_id = 2153;
+UPDATE sys_menu SET menu_name = '导出日志' WHERE menu_id = 2154;
+UPDATE sys_menu SET menu_name = '分析总览' WHERE menu_id = 2125;
+UPDATE sys_menu SET menu_name = '高频问题' WHERE menu_id = 2132;
+UPDATE sys_menu SET menu_name = '知识缺口' WHERE menu_id = 2133;
+UPDATE sys_menu SET menu_name = '文档热度' WHERE menu_id = 2134;
+UPDATE sys_menu SET menu_name = '用户满意度' WHERE menu_id = 2135;
+UPDATE sys_menu SET menu_name = '使用统计' WHERE menu_id = 2136;
+UPDATE sys_menu SET menu_name = '通知公告' WHERE menu_id = 2196;
+
 UPDATE sys_menu SET component = 'kb/more/dify/index', path = 'difyConfig' WHERE menu_id = 2158;
 UPDATE sys_menu SET component = 'kb/more/enterprise/index', path = 'enterprise' WHERE menu_id = 2165;
 UPDATE sys_menu SET component = 'kb/more/appearance/index', path = 'appearance' WHERE menu_id = 2166;

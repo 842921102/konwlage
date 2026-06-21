@@ -48,7 +48,9 @@ const GROUPS = [
       { title: '空间权限', path: '/kb/more/permSpace', desc: '知识空间 ACL' },
       { title: '登录配置', path: '/kb/more/loginConfig', desc: '钉钉/企微/微信登录' },
       { title: '操作日志', path: '/kb/more/operlog', desc: '系统操作审计' },
-      { title: '访问日志', path: '/kb/more/docView', desc: '文档访问记录' }
+      { title: '访问日志', path: '/kb/more/docView', desc: '文档访问记录' },
+      { title: '下载日志', path: '/kb/more/downloadLog', desc: '文档下载记录' },
+      { title: '导出日志', path: '/kb/more/exportLog', desc: '数据导出审计' }
     ]
   },
   {
@@ -73,6 +75,7 @@ const GROUPS = [
       { title: '登录日志', path: '/kb/more/admin/logininfor', desc: '登录审计' },
       { title: '在线用户', path: '/kb/more/admin/online', desc: '在线会话' },
       { title: '定时任务', path: '/kb/more/admin/job', desc: '任务调度' },
+      { title: '通知公告', path: '/kb/more/admin/notice', desc: '系统通知' },
       { title: '数据监控', path: '/kb/more/admin/druid', desc: 'Druid 监控' },
       { title: '服务监控', path: '/kb/more/admin/server', desc: '服务器状态' },
       { title: '缓存监控', path: '/kb/more/admin/cache', desc: 'Redis 缓存' },

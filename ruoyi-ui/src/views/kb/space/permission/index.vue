@@ -117,7 +117,7 @@ export default {
     handleQuery() { this.getList() },
     resetQuery() { this.queryParams = { spaceId: undefined }; this.spacePermissionList = [] },
     defaultTarget() {
-      return { permissionType: 'dept', targetId: null, canView: '1', canAsk: '1', canUpload: '0', canManage: '0' }
+      return { permissionType: 'dept', targetId: null, canView: '1', canAsk: '1', canUpload: '1', canManage: '0' }
     },
     addTarget() { this.form.targets.push(this.defaultTarget()) },
     handleAdd() {

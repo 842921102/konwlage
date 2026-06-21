@@ -107,6 +107,16 @@
           </div>
         </article>
       </section>
+
+      <section v-if="analysisLinks.length" class="kb-analysis-dashboard__links">
+        <h3>详细报表</h3>
+        <div class="kb-analysis-dashboard__link-grid">
+          <router-link v-for="item in analysisLinks" :key="item.path" :to="item.path" class="kb-analysis-dashboard__link">
+            <span>{{ item.title }}</span>
+            <small>{{ item.desc }}</small>
+          </router-link>
+        </div>
+      </section>
     </div>
   </div>
 </template>
@@ -115,6 +125,16 @@
 import * as echarts from 'echarts'
 import { debounce } from '@/utils'
 import { getAnalysisOverview } from '@/api/kb/mvp'
+import { mapGetters } from 'vuex'
+import { filterItemsByAccessibleRoutes } from '@/utils/kbPortalNav'
+
+const ANALYSIS_LINKS = [
+  { title: '高频问题', path: '/kb/analysis/hotQuestion', desc: '提问次数 TOP 榜' },
+  { title: '知识缺口', path: '/kb/analysis/knowledgeGap', desc: '待补充的知识点' },
+  { title: '文档热度', path: '/kb/analysis/hotDocument', desc: '被引用最多的文档' },
+  { title: '使用统计', path: '/kb/analysis/usage', desc: '整体使用情况' },
+  { title: '用户满意率', path: '/kb/analysis/satisfaction', desc: '低分反馈分析' }
+]
 
 const SOURCE_LABELS = {
   no_reference: '无引用回答',
@@ -145,6 +165,10 @@ export default {
     }
   },
   computed: {
+    ...mapGetters(['permission_routes']),
+    analysisLinks() {
+      return filterItemsByAccessibleRoutes(ANALYSIS_LINKS, this.permission_routes, '/kb/analysis', this.permission_routes)
+    },
     gapList() {
       return this.stats.knowledgeGaps || []
     },

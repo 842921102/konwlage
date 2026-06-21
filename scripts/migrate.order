@@ -1,0 +1,27 @@
+# SQL migration order (excludes kb_tables.sql)
+kb_mvp_patch.sql
+kb_phase2_upgrade.sql
+kb_phase3_upgrade.sql
+kb_phase4_upgrade.sql
+kb_permission_upgrade.sql
+kb_login_upgrade.sql
+kb_menus.sql
+kb_menu_migrate.sql
+kb_fix_menu_encoding.sql
+kb_fix_more_menu_routes.sql
+kb_fix_more_menus_parent.sql
+kb_ai_engine_rebrand.sql
+kb_ai_engine_dual_key.sql
+kb_audit_log_fix.sql
+kb_chat_message_upgrade.sql
+kb_chat_schema_align.sql
+kb_enterprise_login_footer.sql
+kb_storage_cos_upgrade.sql
+kb_hide_system_role_menu.sql
+kb_hide_ruoyi_home.sql
+kb_restore_ruoyi_system_menus.sql
+kb_remove_ruoyi_official_menu.sql
+kb_fix_content_encoding.sql
+kb_online_missing_tables.sql
+kb_portal_extended_menus.sql
+kb_fix_space_visible_scope.sql
